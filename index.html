@@ -1,21 +1,24 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>মাসিক রিপোর্ট ব্যবস্থাপনা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#172b4d;--muted:#667085;--line:#d8dee9;--bg:#f3f6fa;--brand:#155eef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2939;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2939;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.6;font-size:16px}
 header{background:#102a56;color:white;padding:22px max(18px,calc((100% - 1100px)/2));}
-header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#d5e2ff}
+header h1{margin:0;font-size:26px;font-weight:700;line-height:1.35;letter-spacing:.1px}header p{margin:7px 0 0;color:#d5e2ff;font-size:15px;line-height:1.55}
 main{max-width:1100px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-button,.tab{border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font:inherit;background:#e5eaf2;color:#243b5a}
+button,.tab{border:0;border-radius:10px;padding:10px 17px;cursor:pointer;font:inherit;font-weight:600;background:#e5eaf2;color:#243b5a;transition:background .15s ease,transform .15s ease}
 button.primary,.tab.active{background:var(--brand);color:white}button.secondary{background:#e8efff;color:#1746a2}
 .panel,.section{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px;box-shadow:0 2px 7px #1018280a}
-h2{font-size:19px;margin:0 0 14px;color:var(--ink)}h3{font-size:17px;color:#16438b;margin:18px 0 12px;border-bottom:1px solid #e6ebf2;padding-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;color:#172b4d}textarea{min-height:78px}
+h2{font-size:21px;font-weight:700;margin:0 0 15px;color:var(--ink);line-height:1.45}h3{font-size:19px;font-weight:600;color:#16438b;margin:20px 0 13px;border-bottom:1px solid #e6ebf2;padding-bottom:9px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.field label{display:block;font-weight:600;font-size:15px;margin-bottom:7px;line-height:1.5}.field small{display:block;color:var(--muted);font-size:13px;margin-top:5px;line-height:1.5}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white;color:#172b4d;line-height:1.5;min-height:46px}textarea{min-height:90px}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.note{background:#f1f6ff;padding:10px 12px;border-radius:8px;color:#1746a2;margin:12px 0}
 .hidden{display:none!important}.report{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:white}.report h3{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.report-table{width:100%;border-collapse:collapse;margin-top:10px}.report-table td,.report-table th{border:1px solid #cbd5e1;padding:6px;text-align:left;font-size:13px}.report-table th{background:#f1f5f9}
-@media(max-width:650px){.grid{grid-template-columns:1fr}header h1{font-size:20px}.panel,.section{padding:13px}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:18px 16px}header h1{font-size:22px}.panel,.section{padding:14px}h2{font-size:19px}.field label{font-size:15px}input,select,textarea{font-size:16px}}
 @page{size:A4;margin:14mm}
 @media print{body{background:white;color:black}header,.tabs,.actions,.no-print,#formPanel,#listPanel{display:none!important}main{margin:0;padding:0;max-width:none}.print-view{display:block!important}.print-view h1{text-align:center;font-size:19px}.print-view table{width:100%;border-collapse:collapse}.print-view td,.print-view th{border:1px solid #777;padding:5px;font-size:11px}.print-view h2{font-size:15px;margin-top:14px}.print-view .meta{line-height:1.8;margin:10px 0}}
 </style></head><body>
