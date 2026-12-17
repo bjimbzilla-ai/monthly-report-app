@@ -1,24 +1,22 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>মাসিক রিপোর্ট ব্যবস্থাপনা</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#172b4d;--muted:#667085;--line:#d8dee9;--bg:#f3f6fa;--brand:#155eef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2939;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.6;font-size:16px}
+*{box-sizing:border-box;font-family:"Tiro Bangla",serif}@import url("https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap");
+body{margin:0;background:var(--bg);color:#1d2939;font-family:"Tiro Bangla",serif}
 header{background:#102a56;color:white;padding:22px max(18px,calc((100% - 1100px)/2));}
-header h1{margin:0;font-size:26px;font-weight:700;line-height:1.35;letter-spacing:.1px}header p{margin:7px 0 0;color:#d5e2ff;font-size:15px;line-height:1.55}
+header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#d5e2ff}
 main{max-width:1100px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-button,.tab{border:0;border-radius:10px;padding:10px 17px;cursor:pointer;font:inherit;font-weight:600;background:#e5eaf2;color:#243b5a;transition:background .15s ease,transform .15s ease}
+button,.tab{border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font:inherit;background:#e5eaf2;color:#243b5a}
 button.primary,.tab.active{background:var(--brand);color:white}button.secondary{background:#e8efff;color:#1746a2}
 .panel,.section{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px;box-shadow:0 2px 7px #1018280a}
-h2{font-size:21px;font-weight:700;margin:0 0 15px;color:var(--ink);line-height:1.45}h3{font-size:19px;font-weight:600;color:#16438b;margin:20px 0 13px;border-bottom:1px solid #e6ebf2;padding-bottom:9px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.field label{display:block;font-weight:600;font-size:15px;margin-bottom:7px;line-height:1.5}.field small{display:block;color:var(--muted);font-size:13px;margin-top:5px;line-height:1.5}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white;color:#172b4d;line-height:1.5;min-height:46px}textarea{min-height:90px}
+h2{font-size:19px;margin:0 0 14px;color:var(--ink)}h3{font-size:17px;color:#16438b;margin:18px 0 12px;border-bottom:1px solid #e6ebf2;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;color:#172b4d}textarea{min-height:78px}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.note{background:#f1f6ff;padding:10px 12px;border-radius:8px;color:#1746a2;margin:12px 0}
 .hidden{display:none!important}.report{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:white}.report h3{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.report-table{width:100%;border-collapse:collapse;margin-top:10px}.report-table td,.report-table th{border:1px solid #cbd5e1;padding:6px;text-align:left;font-size:13px}.report-table th{background:#f1f5f9}
-@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:18px 16px}header h1{font-size:22px}.panel,.section{padding:14px}h2{font-size:19px}.field label{font-size:15px}input,select,textarea{font-size:16px}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header h1{font-size:20px}.panel,.section{padding:13px}}
 @page{size:A4;margin:14mm}
 @media print{body{background:white;color:black}header,.tabs,.actions,.no-print,#formPanel,#listPanel{display:none!important}main{margin:0;padding:0;max-width:none}.print-view{display:block!important}.print-view h1{text-align:center;font-size:19px}.print-view table{width:100%;border-collapse:collapse}.print-view td,.print-view th{border:1px solid #777;padding:5px;font-size:11px}.print-view h2{font-size:15px;margin-top:14px}.print-view .meta{line-height:1.8;margin:10px 0}}
 </style></head><body>
@@ -26,7 +24,7 @@ input,select,textarea{width:100%;padding:11px 13px;border:1px solid #cbd5e1;bord
 <main>
 <section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">প্রশাসক-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button></div>
 <div id="formPanel" class="panel">
-<h2 id="formTitle">নতুন রিপোর্ট জমা দিন</h2><div class="note">প্রথমে সাংগঠনিক স্তর ও বিভাগ নির্বাচন করুন। এরপর প্রযোজ্য স্থান এবং রিপোর্টের তথ্য পূরণ করুন।</div>
+<h2 id="formTitle">নতুন রিপোর্ট জমা দিন</h2><div class="note">প্রথমে সাংগঠনিক স্তর ও বিভাগ নির্বাচন করুন। এরপর Excel ফরমের নির্ধারিত নিয়ম অনুযায়ী আপনার স্তরের প্রযোজ্য স্থান, বিভাগ ও রিপোর্টের ফিল্ডগুলো দেখানো হবে।</div>
 <div id="formFields"></div>
 <div class="actions"><button class="primary" onclick="saveReport()">রিপোর্ট জমা দিন</button><button onclick="resetForm()">ফর্ম পরিষ্কার</button></div>
 </div>
@@ -69,10 +67,16 @@ function exprOK(expr){
  if(!expr)return true;
  let e=expr.replace(/\$\{([A-Za-z0-9_]+)\}/g,(_,n)=>JSON.stringify(getVal(n)));
  e=e.replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
- try{return !!Function('return ('+e+')')()}catch(_){return true}
+ try{return !!Function('return ('+e+')')()}catch(err){console.warn('Relevant expression could not be evaluated:', expr, err);return false}
 }
 function optionsFor(item){
  let list=(item.type.split(' ')[1]||'').trim(),opts=C[list]||[];
+ const level=getVal('report_level');
+ if(list==='upozila_list'){
+   if(level==='zila') opts=opts.filter(o=>o.name==='up_1');
+   else if(level==='pouro') opts=opts.filter(o=>String(o.label).includes('পৌরসভা'));
+   else if(['upozila','union','ward','unit'].includes(level)) opts=opts.filter(o=>String(o.label).includes('উপজেলা'));
+ }
  if(list==='union_list'&&getVal('upozila'))opts=opts.filter(o=>o.upozila===getVal('upozila'));
  if(list==='village_list'){if(getVal('union'))opts=opts.filter(o=>o.union===getVal('union'));if(getVal('word'))opts=opts.filter(o=>o.word===getVal('word'));}
  return opts;
@@ -93,13 +97,19 @@ function renderForm(){
   let t=it.type.split(' ')[0];
   if(t==='begin_group'){out+=`<section class="section" data-relevant="${encodeURIComponent(it.relevant)}"><h3>${clean(it.label)||''}</h3><div class="grid">`;stack.push(it.name);return}
   if(t==='end_group'){out+='</div></section>';stack.pop();return}
-  if(t==='note'){out+=`<div class="note" data-field="${it.name}">${clean(it.label)}</div>`;return}
+  if(t==='note'){out+=`<div class="note" data-relevant="${encodeURIComponent(it.relevant||'')}">${clean(it.label)}</div>`;return}
   if(['text','integer','decimal','date','time','select_one','select_multiple'].includes(t)){
     out+=fieldHTML(it);
   }
  });
  $('formFields').innerHTML=out;
- $('formFields').addEventListener('change',e=>{if(['report_level','bibhag_name','upozila','union','word'].includes(e.target.name)){refreshSelects(e.target.name);applyRelevance()}});
+ $('formFields').addEventListener('change',e=>{if(['report_level','bibhag_name','upozila','union','word'].includes(e.target.name)){
+   if(e.target.name==='report_level'){
+     ['upozila','union','word','unit'].forEach(k=>{const x=document.querySelector('#formFields [name="'+k+'"]');if(x)x.value='';});
+     ['upozila','union','word'].forEach(k=>{const it=S.find(x=>x.name===k),el=document.querySelector('#formFields [name="'+k+'"]');if(it&&el){const opts=optionsFor(it);el.innerHTML='<option value="">-- নির্বাচন করুন --</option>'+opts.map(o=>`<option value="${o.name}">${o.label}</option>`).join('');}});
+   } else refreshSelects(e.target.name);
+   applyRelevance();
+ }});
  $('formFields').addEventListener('input',e=>{if(e.target.name==='report_level'||e.target.name==='bibhag_name')applyRelevance()});
  applyRelevance();
 }
@@ -114,8 +124,17 @@ function refreshSelects(changed){
  });
 }
 function applyRelevance(){
- document.querySelectorAll('[data-field]').forEach(el=>{let it=S.find(x=>x.name===el.dataset.field);el.classList.toggle('hidden',!exprOK(it.relevant))});
+ const level=getVal('report_level');
+ const visible={upozila:!!level,union:['union','ward','unit'].includes(level),word:['ward','unit'].includes(level),unit:level==='unit'};
+ document.querySelectorAll('[data-field]').forEach(el=>{
+   let it=S.find(x=>x.name===el.dataset.field); if(!it)return;
+   const name=el.dataset.field;
+   const show=Object.prototype.hasOwnProperty.call(visible,name)?visible[name]:exprOK(it.relevant);
+   el.classList.toggle('hidden',!show);
+ });
  document.querySelectorAll('[data-relevant]').forEach(el=>{let ex=decodeURIComponent(el.dataset.relevant);el.classList.toggle('hidden',!exprOK(ex))});
+ const upLabel=document.querySelector('[data-field="upozila"] label');
+ if(upLabel) upLabel.textContent=(level==='pouro'?'পৌরসভা নির্বাচন করুন':level==='zila'?'জেলা নির্বাচন করুন':'উপজেলা নির্বাচন করুন')+' *';
 }
 function getReportData(){
  let data={};document.querySelectorAll('#formFields [name]').forEach(el=>{if(!el.closest('.hidden'))data[el.name]=el.value});return data;
