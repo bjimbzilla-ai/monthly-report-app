@@ -93,7 +93,7 @@ function renderForm(){
   let t=it.type.split(' ')[0];
   if(t==='begin_group'){out+=`<section class="section" data-relevant="${encodeURIComponent(it.relevant)}"><h3>${clean(it.label)||''}</h3><div class="grid">`;stack.push(it.name);return}
   if(t==='end_group'){out+='</div></section>';stack.pop();return}
-  if(t==='note'){out+=`<div class="note">${clean(it.label)}</div>`;return}
+  if(t==='note'){out+=`<div class="note" data-field="${it.name}">${clean(it.label)}</div>`;return}
   if(['text','integer','decimal','date','time','select_one','select_multiple'].includes(t)){
     out+=fieldHTML(it);
   }
