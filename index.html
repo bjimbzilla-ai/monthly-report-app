@@ -67,6 +67,7 @@ function exprOK(expr){
  if(!expr)return true;
  let e=expr.replace(/\$\{([A-Za-z0-9_]+)\}/g,(_,n)=>JSON.stringify(getVal(n)));
  e=e.replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
+ e=e.replace(/(?<![<>=!])=(?!=)/g,'==='); // XLSForm '=' means equality, not JavaScript assignment.
  try{return !!Function('return ('+e+')')()}catch(err){console.warn('Relevant expression could not be evaluated:', expr, err);return false}
 }
 function optionsFor(item){
@@ -124,15 +125,19 @@ function refreshSelects(changed){
  });
 }
 function applyRelevance(){
+ // XLSForm-এর survey শীটের relevant শর্তই সব ফিল্ডের একমাত্র visibility rule।
+ // আলাদা hard-coded level map রাখলে Excel ও অ্যাপের মধ্যে অমিল তৈরি হয়।
  const level=getVal('report_level');
- const visible={upozila:!!level,union:['union','ward','unit'].includes(level),word:['ward','unit'].includes(level),unit:level==='unit'};
  document.querySelectorAll('[data-field]').forEach(el=>{
-   let it=S.find(x=>x.name===el.dataset.field); if(!it)return;
-   const name=el.dataset.field;
-   const show=Object.prototype.hasOwnProperty.call(visible,name)?visible[name]:exprOK(it.relevant);
-   el.classList.toggle('hidden',!show);
+   const it=S.find(x=>x.name===el.dataset.field);
+   if(!it)return;
+   el.classList.toggle('hidden',!exprOK(it.relevant));
  });
- document.querySelectorAll('[data-relevant]').forEach(el=>{let ex=decodeURIComponent(el.dataset.relevant);el.classList.toggle('hidden',!exprOK(ex))});
+ // begin_group এবং note-ও survey শীটের relevant অনুযায়ী দেখানো/লুকানো হবে।
+ document.querySelectorAll('[data-relevant]').forEach(el=>{
+   const ex=decodeURIComponent(el.dataset.relevant||'');
+   el.classList.toggle('hidden',!exprOK(ex));
+ });
  const upLabel=document.querySelector('[data-field="upozila"] label');
  if(upLabel) upLabel.textContent=(level==='pouro'?'পৌরসভা নির্বাচন করুন':level==='zila'?'জেলা নির্বাচন করুন':'উপজেলা নির্বাচন করুন')+' *';
 }
