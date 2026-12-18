@@ -103,7 +103,9 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
  <div class="grid">
   <div class="field"><label>ফিল্ড কোড *</label><input id="newFieldName" placeholder="যেমন: new_question"></div>
   <div class="field"><label>প্রশ্ন/শিরোনাম *</label><input id="newFieldLabel" placeholder="নতুন প্রশ্নের নাম লিখুন"></div>
-  <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option></select></div>
+  <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType" onchange="toggleNewCalculatedFields()"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option><option value="calculate">স্বয়ংক্রিয় যোগফল (calculated)</option></select></div>
+  <div class="field hidden" id="calcSourceFields"><label>প্রথম সংখ্যার ফিল্ড</label><select id="newCalcA"></select></div>
+  <div class="field hidden" id="calcSourceFieldsB"><label>দ্বিতীয় সংখ্যার ফিল্ড</label><select id="newCalcB"></select></div>
   <div class="field"><label>আবশ্যিকতা</label><select id="newFieldRequired"><option value="false">ঐচ্ছিক</option><option value="true">আবশ্যিক</option></select></div>
  </div>
  <div class="actions"><button type="button" onclick="addBuilderField()">+ নতুন আইটেম যোগ করুন</button></div>
@@ -184,6 +186,7 @@ function optionsFor(item){
 function fieldHTML(item){
  let n=item.name,lab=clean(item.label)||n,req=item.required?'required':'',t=item.type.split(' ')[0],input='';
  if(t==='note')return `<div class="note">${clean(item.label)}</div>`;
+ if(t==='calculate')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় যোগফল"><small>এই মান নির্বাচিত দুটি ফিল্ডের যোগফল থেকে স্বয়ংক্রিয়ভাবে আসবে।</small></div>`;
  if(t==='select_one'||t==='select_multiple'){
    let opts=optionsFor(item);input=`<select name="${n}" ${req}><option value="">-- নির্বাচন করুন --</option>${opts.map(o=>`<option value="${o.name}">${o.label}</option>`).join('')}</select>`;
  }else if(t==='today'||t==='text'||t==='integer'||t==='decimal'||t==='date'||t==='time'){
@@ -198,7 +201,7 @@ function renderForm(){
   if(t==='begin_group'){out+=`<section class="section ${it.hidden?'hidden':''}" data-config-hidden="${it.hidden?'1':'0'}" data-relevant="${encodeURIComponent(it.relevant)}"><h3>${clean(it.label)||''}</h3><div class="grid">`;stack.push(it.name);return}
   if(t==='end_group'){out+='</div></section>';stack.pop();return}
   if(t==='note'){out+=`<div class="note ${it.hidden?'hidden':''}" data-config-hidden="${it.hidden?'1':'0'}" data-relevant="${encodeURIComponent(it.relevant||'')}">${clean(it.label)}</div>`;return}
-  if(['today','text','integer','decimal','date','time','select_one','select_multiple'].includes(t)){
+  if(['today','text','integer','decimal','date','time','select_one','select_multiple','calculate'].includes(t)){
     out+=fieldHTML(it);
   }
  });
@@ -210,8 +213,8 @@ function renderForm(){
    } else refreshSelects(e.target.name);
    applyRelevance();
  }});
- $('formFields').addEventListener('input',e=>{if(e.target.name==='report_level'||e.target.name==='bibhag_name')applyRelevance()});
- applyRelevance();
+ $('formFields').addEventListener('input',e=>{if(e.target.name==='report_level'||e.target.name==='bibhag_name')applyRelevance();recalculateFields();});
+ recalculateFields();applyRelevance();
 }
 function refreshSelects(changed){
  let fields=S.filter(x=>x.type.startsWith('select_one')||x.type.startsWith('select_multiple'));
@@ -240,6 +243,23 @@ function applyRelevance(){
  const upLabel=document.querySelector('[data-field="upozila"] label');
  if(upLabel) upLabel.textContent=(level==='pouro'?'পৌরসভা নির্বাচন করুন':level==='zila'?'জেলা নির্বাচন করুন':'উপজেলা নির্বাচন করুন')+' *';
 }
+function recalculateFields(){
+ S.filter(it=>it.type==='calculate').forEach(it=>{
+  const out=document.querySelector(`#formFields [name="${it.name}"]`);if(!out)return;
+  const a=document.querySelector(`#formFields [name="${it.calculate_from_a}"]`),b=document.querySelector(`#formFields [name="${it.calculate_from_b}"]`);
+  if(!a||!b){out.value='';return;}
+  const av=String(a.value??'').trim(),bv=String(b.value??'').trim();
+  out.value=(av===''&&bv==='')?'':(Number(av||0)+Number(bv||0));
+ });
+}
+function numericSourceFields(){return S.filter(it=>['integer','decimal'].includes(String(it.type||'').split(' ')[0])&&it.name);}
+function fillCalcSourceSelects(){
+ const fields=numericSourceFields();
+ ['newCalcA','newCalcB'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML='<option value="">-- ফিল্ড নির্বাচন --</option>'+fields.map(it=>`<option value="${escapeHtml(it.name)}">${escapeHtml(clean(it.label)||it.name)} (${escapeHtml(it.name)})</option>`).join('');if(fields.some(it=>it.name===old))el.value=old;});
+}
+function toggleNewCalculatedFields(){
+ const on=$('newFieldType').value==='calculate';$('calcSourceFields').classList.toggle('hidden',!on);$('calcSourceFieldsB').classList.toggle('hidden',!on);if(on)fillCalcSourceSelects();
+}
 function getReportData(){
  let data={};document.querySelectorAll('#formFields [name]').forEach(el=>{if(!el.closest('.hidden'))data[el.name]=el.value});return data;
 }
@@ -261,15 +281,16 @@ function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
  const name=$('newFieldName').value.trim(),label=$('newFieldLabel').value.trim();
  const type=$('newFieldType').value,required=$('newFieldRequired').value==='true';
+ let calcA='',calcB='';if(type==='calculate'){fillCalcSourceSelects();calcA=$('newCalcA').value;calcB=$('newCalcB').value;if(!calcA||!calcB||calcA===calcB){alert('যোগফলের জন্য দুটি ভিন্ন সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}}
  if(!name||!label){alert('ফিল্ড কোড ও প্রশ্ন/শিরোনাম লিখুন।');return;}
  if(!/^[a-z][a-z0-9_]*$/.test(name)){alert('ফিল্ড কোড ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হবে; শুধু a-z, 0-9 ও underscore ব্যবহার করুন।');return;}
  if(S.some(x=>x.name===name)){alert('এই ফিল্ড কোডটি আগে থেকেই আছে।');return;}
- const item={type,name,label,required};
+ const item={type,name,label,required};if(type==='calculate'){item.calculate_from_a=calcA;item.calculate_from_b=calcB;item.required=false;}
  // Keep the new question outside any currently open trailing group.
  let at=S.length;
  while(at>0&&String(S[at-1].type||'').split(' ')[0]==='end_group')at--;
  S.splice(at,0,item);DB.survey=S;
- $('newFieldName').value='';$('newFieldLabel').value='';$('newFieldRequired').value='false';
+ $('newFieldName').value='';$('newFieldLabel').value='';$('newFieldRequired').value='false';$('newFieldType').value='text';toggleNewCalculatedFields();
  builderSelectedName=name;renderBuilderList();$('builderField').value=name;loadBuilderField();renderForm();applyProfileScope();
  $('builderMsg').textContent='নতুন আইটেম খসড়ায় যুক্ত হয়েছে। স্থায়ী করতে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
@@ -404,19 +425,19 @@ function importFormExcel(event){
    const surveyRows=XLSX.utils.sheet_to_json(wb.Sheets.survey,{defval:'',raw:false});
    const choiceRows=XLSX.utils.sheet_to_json(wb.Sheets.choices,{defval:'',raw:false});
    const settingRows=XLSX.utils.sheet_to_json(wb.Sheets.settings,{defval:'',raw:false});
-   const surveyCols=['type','name','label','hint','required','appearance','relevant','choice_filter'];
+   const surveyCols=['type','name','label','hint','required','appearance','relevant','choice_filter','calculate_from_a','calculate_from_b'];
    const choiceCols=['list_name','name','label','upozila','word','union'];
    const settingCols=['id_string','style','version','default_language'];
    const checkCols=(rows,cols,sheet)=>{
     if(!rows.length)throw new Error(sheet+' শিটে কোনো ডেটা নেই।');
-    const missingCols=cols.filter(c=>!(c in rows[0]));
+    const missingCols=cols.filter(c=>!(c in rows[0])&&!['calculate_from_a','calculate_from_b'].includes(c));
     if(missingCols.length)throw new Error(sheet+' শিটে কলাম অনুপস্থিত: '+missingCols.join(', '));
    };
    checkCols(surveyRows,surveyCols,'survey');checkCols(choiceRows,choiceCols,'choices');checkCols(settingRows,settingCols,'settings');
    const nextSurvey=surveyRows.filter(r=>excelCell(r.name)!==''&&excelCell(r.type)!=='').map(r=>({
     type:String(excelCell(r.type)),name:String(excelCell(r.name)),label:String(excelCell(r.label)),
     hint:String(excelCell(r.hint)),required:['true','1','yes'].includes(String(excelCell(r.required)).toLowerCase()),
-    appearance:String(excelCell(r.appearance)),relevant:String(excelCell(r.relevant)),choice_filter:String(excelCell(r.choice_filter))
+    appearance:String(excelCell(r.appearance)),relevant:String(excelCell(r.relevant)),choice_filter:String(excelCell(r.choice_filter)),calculate_from_a:String(excelCell(r.calculate_from_a)),calculate_from_b:String(excelCell(r.calculate_from_b))
    }));
    const names=new Set();
    for(const row of nextSurvey){if(names.has(row.name))throw new Error('survey শিটে একই ফিল্ড কোড একাধিকবার আছে: '+row.name);names.add(row.name);}
@@ -600,7 +621,7 @@ function printAggregateReport(){
 
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
-async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();}
+async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();}
 async function viewReport(id){
  let r=await fetchReport(id);if(!r)return;currentPrint=r;
  let rows=[];
