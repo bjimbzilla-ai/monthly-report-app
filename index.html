@@ -282,7 +282,7 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
   <div class="grid"><div class="field"><label>নতুন অপশনের কোড</label><input id="newChoiceName"></div><div class="field"><label>নতুন অপশনের নাম</label><input id="newChoiceLabel"></div></div>
   <div class="actions"><button type="button" onclick="addBuilderChoice()">অপশন যোগ করুন</button></div>
  </div>
- <div class="actions"><button class="primary" onclick="saveBuilderField()">ফিল্ড পরিবর্তন সংরক্ষণ</button></div>
+ <div class="actions"><button class="primary" onclick="saveBuilderField()">ফিল্ড পরিবর্তন সংরক্ষণ</button><button type="button" style="background:#fee4e2;color:#b42318" onclick="deleteBuilderField()">নির্বাচিত আইটেম মুছুন</button></div>
 </div>
 <div class="actions">
  <button class="primary" onclick="publishFormConfig()">সব পরিবর্তন প্রকাশ ও সংরক্ষণ</button>
@@ -431,10 +431,10 @@ function recalculateFields(){
   const out=document.querySelector(`#formFields [name="${it.name}"]`);if(!out)return;
   const sources=Array.isArray(it.calculate_sources)?it.calculate_sources:[it.calculate_from_a,it.calculate_from_b].filter(Boolean);
   const ops=Array.isArray(it.calculate_operators)?it.calculate_operators:[];
+  // ফাঁকা বা অনুপস্থিত ইনপুটকে ০ ধরে হিসাব করুন।
   const vals=sources.map(k=>{const el=document.querySelector(`#formFields [name="${k}"]`);return el?String(el.value??'').trim():'';});
-  if(!vals.length||vals.every(v=>v==='')){out.value='';return;}
-  if(vals.some(v=>v==='')){out.value='';return;}
-  const nums=vals.map(Number);if(nums.some(v=>!Number.isFinite(v))){out.value='';return;}
+  if(!vals.length){out.value='';return;}
+  const nums=vals.map(v=>v===''?0:Number(v));if(nums.some(v=>!Number.isFinite(v))){out.value='';return;}
   const tokens=[nums[0]];for(let i=0;i<ops.length&&i<nums.length-1;i++)tokens.push(ops[i],nums[i+1]);
   const precedence=op=>['*','/','percent'].includes(op)?2:1, values=[], operators=[];
   const apply=()=>{const op=operators.pop(),b=values.pop(),a=values.pop();let r;
@@ -610,6 +610,23 @@ function addBuilderChoice(){
  if(!name||!label){alert('অপশনের কোড ও নাম লিখুন।');return;}
  if(C.some(x=>x.list_name===list&&x.name===name)){alert('এই কোডটি আগে থেকেই আছে।');return;}
  C.push({list_name:list,name,label});DB.choices=C;$('newChoiceName').value='';$('newChoiceLabel').value='';renderBuilderChoices(list);
+}
+function deleteBuilderField(){
+ if(currentProfile?.role!=='admin'){alert('শুধু Admin আইটেম মুছতে পারবেন।');return;}
+ const name=builderSelectedName;
+ const index=S.findIndex(x=>x.name===name && String(x.type||'').split(' ')[0]!=='end_group');
+ if(index<0)return;
+ const item=S[index],type=String(item.type||'').split(' ')[0];
+ const label=clean(item.label)||item.name;
+ const warning=['report_level','bibhag_name','upozila','union','word','unit','report_month','ameer_name'].includes(name)?'\\n\\nসতর্কতা: এটি গুরুত্বপূর্ণ ফিল্ড। মুছলে রিপোর্টের কার্যকারিতা প্রভাবিত হতে পারে।':'';
+ if(!confirm('“'+label+'” আইটেমটি খসড়া ফর্ম থেকে মুছে ফেলবেন?'+warning+'\\n\\nস্থায়ী করতে পরে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।'))return;
+ let end=index+1;
+ if(type==='begin_group'){let depth=1;while(end<S.length&&depth>0){const t=String(S[end].type||'').split(' ')[0];if(t==='begin_group')depth++;if(t==='end_group')depth--;end++;}}
+ S.splice(index,end-index);DB.survey=S;
+ const list=(item.type.match(/^(?:select_one|select_multiple)\\s+(.+)$/)||[])[1];
+ if(list&&!S.some(x=>{const m=String(x.type||'').match(/^(?:select_one|select_multiple)\\s+(.+)$/);return m&&m[1]===list;}))C=C.filter(x=>x.list_name!==list);
+ builderSelectedName='';$('builderEditor').classList.add('hidden');renderBuilderList();renderForm();applyProfileScope();
+ $('builderMsg').textContent='আইটেমটি খসড়া থেকে মুছে ফেলা হয়েছে। স্থায়ী করতে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 function saveBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}
