@@ -194,6 +194,14 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 <div id="builderPanel" class="panel hidden">
 <h2>ভিজ্যুয়াল ফর্ম ডিজাইনার</h2>
 <div class="note">এখানে ফিল্ডের নাম/বিবরণ, আবশ্যিকতা, দেখানোর শর্ত এবং ড্রপডাউন অপশন সম্পাদনা করা যাবে। পরিবর্তন Supabase-এ সংরক্ষিত হবে এবং পরবর্তীবার লগইনেও থাকবে। মূল রিপোর্ট ডেটা অপরিবর্তিত থাকবে।</div>
+<div class="builder-order" style="border-style:solid;background:#f7fbff;margin-bottom:16px">
+ <strong>প্রিন্ট রিপোর্ট নিয়ন্ত্রণ (Admin)</strong>
+ <p class="muted">প্রতিটি সাংগঠনিক স্তরের রিপোর্ট প্রিন্টে কোন ফিল্ড দেখাবে তা নির্বাচন করুন। টিক দেওয়া ফিল্ডগুলোই প্রিন্ট হবে। সেটিংস ফর্ম কনফিগারেশনের সঙ্গে Supabase-এ সংরক্ষিত হবে।</p>
+ <div class="field"><label for="printConfigLevel">সাংগঠনিক স্তর নির্বাচন</label><select id="printConfigLevel" onchange="renderPrintFieldSettings()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
+ <div class="actions"><button type="button" class="secondary" onclick="setPrintFieldsForLevel(true)">সব ফিল্ড দেখান</button><button type="button" class="secondary" onclick="setPrintFieldsForLevel(false)">সব ফিল্ড বাদ দিন</button></div>
+ <div id="printFieldSettings" class="grid"></div>
+ <p id="printConfigMsg" class="muted"></p>
+</div>
 <div class="builder-order"><strong>ফর্মের ক্রম পরিবর্তন (Drag &amp; Drop)</strong>
 <p class="muted">আইটেম ধরে টেনে উপরে/নিচে সরান। গ্রুপের ভেতরের ফিল্ডগুলো একসঙ্গে থাকবে। স্থায়ী করতে শেষে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।</p>
 <div id="builderOrderList" class="builder-order-list"></div></div>
@@ -452,12 +460,14 @@ function setPreviousMonthDefault(){const el=document.querySelector('#formFields 
 // --- Visual Form Builder: admin-only editor backed by Supabase form_config ---
 const ORIGINAL_FORM=JSON.parse(JSON.stringify(DB));
 let builderSelectedName='';
+let PRINT_CONFIG={};
 async function loadFormConfig(){
  const {data,error}=await sb.from('form_config').select('config').eq('id',1).maybeSingle();
  if(error){console.warn('Form config table not ready; using embedded Excel form.',error.message);return;}
  if(data?.config?.survey&&data?.config?.choices){
    DB.survey=data.config.survey;DB.choices=data.config.choices;S=DB.survey;C=DB.choices;
  }
+ PRINT_CONFIG=data?.config?.print_config||{};
 }
 function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
@@ -574,14 +584,28 @@ function saveBuilderField(){
  DB.survey=S;DB.choices=C;renderForm();applyProfileScope();renderBuilderList();
  $('builderMsg').textContent='ফিল্ডের পরিবর্তন খসড়ায় রাখা হয়েছে। সব পরিবর্তন স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
+const PRINT_LEVELS=[['zila','জেলা'],['upozila','উপজেলা'],['pouro','পৌরসভা'],['union','ইউনিয়ন'],['ward','ওয়ার্ড'],['unit','ইউনিট']];
+function printableItems(){
+ const ignored=new Set(['today','report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month','report_year','form_header']);
+ const types=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total','running_total']);
+ return S.filter(it=>!ignored.has(it.name)&&types.has(String(it.type||'').split(' ')[0]));
+}
+function defaultPrintFields(){const names=printableItems().map(x=>x.name);PRINT_LEVELS.forEach(([lv])=>{if(!Array.isArray(PRINT_CONFIG[lv]))PRINT_CONFIG[lv]=names.slice();});}
+function renderPrintFieldSettings(){
+ if(currentProfile?.role!=='admin')return;
+ defaultPrintFields();const level=$('printConfigLevel').value,selected=new Set(PRINT_CONFIG[level]||[]);
+ $('printFieldSettings').innerHTML=printableItems().map(it=>`<label class="field" style="display:flex;gap:9px;align-items:center;border:1px solid #dbe3ea;border-radius:8px;padding:9px"><input type="checkbox" class="print-field-toggle" value="${escapeHtml(it.name)}" ${selected.has(it.name)?'checked':''} onchange="updatePrintFieldSelection()"><span>${escapeHtml(clean(it.label)||it.name)} <small class="muted">(${escapeHtml(it.name)})</small></span></label>`).join('')||'<p class="muted">প্রিন্টযোগ্য কোনো ফিল্ড পাওয়া যায়নি।</p>';
+}
+function updatePrintFieldSelection(){const level=$('printConfigLevel').value;PRINT_CONFIG[level]=Array.from(document.querySelectorAll('.print-field-toggle:checked')).map(x=>x.value);$('printConfigMsg').textContent='পরিবর্তন খসড়ায় রাখা হয়েছে। স্থায়ী করতে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।';}
+function setPrintFieldsForLevel(show){document.querySelectorAll('.print-field-toggle').forEach(x=>x.checked=show);updatePrintFieldSelection();}
 async function publishFormConfig(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}
  $('builderMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';
- const payload={id:1,config:{survey:S,choices:C},updated_at:new Date().toISOString(),updated_by:currentUser.id};
+ defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG},updated_at:new Date().toISOString(),updated_by:currentUser.id};
  const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});
  if(error){$('builderMsg').textContent='সংরক্ষণ হয়নি: '+error.message+'। আগে form-config-setup-correct.sql ফাইলটি Supabase SQL Editor-এ রান করুন।';return;}
  DB.survey=S;DB.choices=C;$('builderMsg').textContent='ফর্ম ডিজাইন সফলভাবে সংরক্ষিত ও প্রকাশিত হয়েছে।';
- renderForm();applyProfileScope();
+ renderForm();applyProfileScope();renderPrintFieldSettings();
 }
 
 function triggerExcelImport(){
@@ -674,7 +698,7 @@ function restoreFormDefaults(){
  builderSelectedName='';renderBuilderList();renderForm();applyProfileScope();$('builderMsg').textContent='মূল Excel ফরমে ফিরেছে। স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 
-function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList()}
+function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder'){renderBuilderList();renderPrintFieldSettings()}}
 function reportLabel(n,v){let it=S.find(x=>x.name===n);if(!it||!v)return v;let list=(it.type.split(' ')[1]||'').trim();return labelFor(list,v)}
 function reportAreaKey(d){return JSON.stringify([d.upozila||'',d.union||'',d.word||'',d.unit||'']);}
 function reportAreaLabel(d){return [labelFor('upozila_list',d.upozila),labelFor('union_list',d.union),labelFor('ward_list',d.word),labelFor('village_list',d.unit)].filter(Boolean).join(' › ')||'এলাকা উল্লেখ নেই';}
@@ -815,7 +839,8 @@ function buildPrintSections(data){
  const sections=[];let current={title:'সাংগঠনিক তথ্য',rows:[]};sections.push(current);let groupStack=[];
  const ignored=new Set(['today','report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month','report_year']);
  const valueTypes=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total']);
- const addRow=(it)=>{const val=printValueForItem(it,data);if(val!==''&&val!==undefined)current.rows.push([clean(it.label)||it.name,String(val)]);};
+ const allowed=Array.isArray(PRINT_CONFIG[data.report_level])?new Set(PRINT_CONFIG[data.report_level]):null;
+ const addRow=(it)=>{if(allowed&&!allowed.has(it.name))return;const val=printValueForItem(it,data);if(val!==''&&val!==undefined)current.rows.push([clean(it.label)||it.name,String(val)]);};
  S.forEach(it=>{
   const t=String(it.type||'').split(' ')[0];
   if(t==='begin_group'){
