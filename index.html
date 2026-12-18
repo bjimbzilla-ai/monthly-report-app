@@ -120,6 +120,28 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
   body.printing-individual #printView .actions,
   body.printing-individual #printView .no-print{display:none!important}
 }
+
+@media print{
+ body.printing-individual>*{visibility:hidden!important}
+ body.printing-individual>#printView,
+ body.printing-individual>#printView *{visibility:visible!important}
+ body.printing-individual>header,
+ body.printing-individual>main{display:none!important}
+ body.printing-individual>#printView{
+  display:block!important;position:static!important;visibility:visible!important;
+  width:100%!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;margin:0!important;padding:0!important;
+  background:#fff!important;color:#000!important;opacity:1!important;
+ }
+ body.printing-individual>#printView .print-sheet{display:block!important;width:100%!important}
+ body.printing-individual>#printView .actions{display:none!important}
+ body.printing-individual>#printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+ body.printing-individual>#printView thead{display:table-header-group!important}
+ body.printing-individual>#printView tbody{display:table-row-group!important}
+ body.printing-individual>#printView tr{display:table-row!important;break-inside:avoid}
+ body.printing-individual>#printView th,
+ body.printing-individual>#printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
@@ -820,8 +842,12 @@ async function viewReport(id){
  ].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
  const sections=buildPrintSections(d);
  const htmlSections=sections.map((sec,i)=>`<section class="print-section"><h2>${escapeHtml(sec.title)}</h2><table><thead><tr><th style="width:7%">ক্র.</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${sec.rows.map((row,j)=>`<tr><td style="text-align:center">${(j+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`).join('');
- $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>জেলা/মহানগর সংগঠনের</h1><div class="subtitle">মাসিক সাংগঠনিক রিপোর্ট</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="window.print()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');showTab('list')">ফিরে যান</button></div>`;
- $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');$('printView').classList.remove('hidden');$('printView').style.display='block';document.body.classList.remove('printing-aggregate');document.body.classList.add('printing-individual');
+ $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>জেলা/মহানগর সংগঠনের</h1><div class="subtitle">মাসিক সাংগঠনিক রিপোর্ট</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="window.print()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">ফিরে যান</button></div>`;
+ $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');
+ const pv=$('printView');
+ if(pv.parentElement!==document.body)document.body.appendChild(pv);
+ pv.classList.remove('hidden');pv.style.display='block';
+ document.body.classList.remove('printing-aggregate');document.body.classList.add('printing-individual');
 }
 let editingUserId=null;
 function fillSelect(id,items,placeholder='-- নির্বাচন করুন --') { const el=$(id);el.innerHTML='';el.add(new Option(placeholder,''));(items||[]).forEach(o=>el.add(new Option(o.label,o.name))); }
