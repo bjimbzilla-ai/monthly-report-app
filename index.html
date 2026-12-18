@@ -884,32 +884,51 @@ function buildPrintSections(data){
 
 function printReportStandalone(){
  const pv=document.getElementById('printView');
- if(!pv||!pv.querySelector('.print-sheet')){alert('প্রিন্ট করার মতো রিপোর্ট পাওয়া যায়নি।');return;}
- const sheet=pv.querySelector('.print-sheet').outerHTML;
+ const sheetNode=pv?.querySelector('.print-sheet');
+ if(!sheetNode){alert('রিপোর্টের তথ্য তৈরি হয়নি। আগে “দেখুন” চাপুন।');return;}
+ const sheet=sheetNode.outerHTML;
  const w=window.open('','_blank','width=1000,height=800');
  if(!w){alert('প্রিন্ট উইন্ডো খুলতে পারেনি। ব্রাউজারের Pop-up অনুমতি দিন।');return;}
- w.document.open();
- w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8">
+ const printDoc=`<!doctype html>
+ <html lang="bn"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>মাসিক সাংগঠনিক রিপোর্ট</title>
  <style>
- @page{size:A4;margin:14mm 12mm}
- *{box-sizing:border-box}
- body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;color:#111;background:#fff;font-size:11pt;margin:0}
- .print-sheet{display:block!important;width:100%;background:#fff;color:#111}
+ @page{size:A4 portrait;margin:12mm}
+ html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
+ body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:11pt;line-height:1.45}
+ #print-root{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;overflow:visible!important}
+ #print-root *{visibility:visible!important;opacity:1!important;color:#111}
+ .print-sheet{display:block!important;visibility:visible!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important}
  h1{text-align:center;font-size:18pt;margin:4px 0}
  .subtitle{text-align:center;font-size:12pt;margin-bottom:12px}
  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
- .print-section{display:block;margin:10px 0}
+ .print-section{display:block!important;margin:10px 0}
  h2{font-size:13pt;background:#edf0f4;padding:5px 7px;margin:12px 0 5px;break-after:avoid}
  h3{font-size:11pt;margin:8px 0 4px;break-after:avoid}
- table{width:100%;border-collapse:collapse;margin:4px 0 9px;table-layout:fixed}
- thead{display:table-header-group} tr{break-inside:avoid;page-break-inside:avoid}
- th,td{border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle;overflow-wrap:anywhere}
+ table{display:table!important;width:100%!important;border-collapse:collapse!important;margin:4px 0 9px;table-layout:fixed}
+ thead{display:table-header-group!important}tbody{display:table-row-group!important}
+ tr{display:table-row!important;break-inside:avoid;page-break-inside:avoid}
+ th,td{display:table-cell!important;border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle;overflow-wrap:anywhere}
  th{background:#edf0f4;text-align:center}
  .signature{display:flex;justify-content:space-between;gap:12px;margin-top:38px;font-size:10pt}
- @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
- </style></head><body>${sheet}<script>window.addEventListener('load',()=>{setTimeout(()=>{window.focus();window.print();},350);});<\/script></body></html>`);
+ @media print{.no-print,.actions{display:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style></head><body><main id="print-root">${sheet}</main>
+ <script>
+ (function(){
+   function doPrint(){
+     var root=document.getElementById('print-root');
+     if(!root || !root.innerText.trim()){
+       document.body.innerHTML='<p style="font:16px sans-serif;padding:20px">রিপোর্টের তথ্য পাওয়া যায়নি। মূল অ্যাপে ফিরে রিপোর্টটি আবার খুলুন।</p>';
+       return;
+     }
+     window.focus();window.print();
+   }
+   window.addEventListener('load',function(){setTimeout(doPrint,700);});
+ })();
+ <\/script></body></html>`;
+ w.document.open();
+ w.document.write(printDoc);
  w.document.close();
 }
 async function viewReport(id){
