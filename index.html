@@ -104,17 +104,49 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
   <div class="field"><label>ফিল্ড কোড *</label><input id="newFieldName" placeholder="যেমন: new_question"></div>
   <div class="field"><label>প্রশ্ন/শিরোনাম *</label><input id="newFieldLabel" placeholder="নতুন প্রশ্নের নাম লিখুন"></div>
   <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType" onchange="toggleNewCalculatedFields()"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option><option value="calculate">স্বয়ংক্রিয় যোগফল (calculated)</option></select></div>
-  <div class="field hidden" id="calcSourceFields" style="grid-column:1/-1"><label>হিসাবের ফিল্ড ও অপারেশন (সর্বোচ্চ ৫টি ফিল্ড)</label>
-   <div class="grid"><div class="field"><label>ফিল্ড ১</label><select id="newCalcA"></select></div>
-   <div class="field"><label>অপারেশন ১</label><select id="newCalcOp1"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
-   <div class="field"><label>ফিল্ড ২</label><select id="newCalcB"></select></div>
-   <div class="field"><label>অপারেশন ২ (ঐচ্ছিক)</label><select id="newCalcOp2"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
-   <div class="field"><label>ফিল্ড ৩ (ঐচ্ছিক)</label><select id="newCalcC"></select></div>
-   <div class="field"><label>অপারেশন ৩ (ঐচ্ছিক)</label><select id="newCalcOp3"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
-   <div class="field"><label>ফিল্ড ৪ (ঐচ্ছিক)</label><select id="newCalcD"></select></div>
-   <div class="field"><label>অপারেশন ৪ (ঐচ্ছিক)</label><select id="newCalcOp4"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
-   <div class="field"><label>ফিল্ড ৫ (ঐচ্ছিক)</label><select id="newCalcE"></select></div></div>
-   <small>ফাঁকা ফিল্ড বাদ যাবে। % অর্থ: আগের মান ÷ পরের মান × ১০০। হিসাবের নিয়মে গুণ/ভাগ আগে, যোগ/বিয়োগ পরে হবে।</small>
+  <div class="field hidden" id="calcSourceFields" style="grid-column:1/-1"><label>হিসাবের ফিল্ড ও অপারেশন (সর্বোচ্চ ২০টি ফিল্ড)</label>
+   <div class="grid">
+    <div class="field"><label>ফিল্ড 1</label><select id="newCalcA"></select></div>
+    <div class="field"><label>অপারেশন 1</label><select id="newCalcOp1"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 2</label><select id="newCalcB"></select></div>
+    <div class="field"><label>অপারেশন 2 (ঐচ্ছিক)</label><select id="newCalcOp2"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 3 (ঐচ্ছিক)</label><select id="newCalcC"></select></div>
+    <div class="field"><label>অপারেশন 3 (ঐচ্ছিক)</label><select id="newCalcOp3"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 4 (ঐচ্ছিক)</label><select id="newCalcD"></select></div>
+    <div class="field"><label>অপারেশন 4 (ঐচ্ছিক)</label><select id="newCalcOp4"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 5 (ঐচ্ছিক)</label><select id="newCalcE"></select></div>
+    <div class="field"><label>অপারেশন 5 (ঐচ্ছিক)</label><select id="newCalcOp5"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 6 (ঐচ্ছিক)</label><select id="newCalcF"></select></div>
+    <div class="field"><label>অপারেশন 6 (ঐচ্ছিক)</label><select id="newCalcOp6"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 7 (ঐচ্ছিক)</label><select id="newCalcG"></select></div>
+    <div class="field"><label>অপারেশন 7 (ঐচ্ছিক)</label><select id="newCalcOp7"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 8 (ঐচ্ছিক)</label><select id="newCalcH"></select></div>
+    <div class="field"><label>অপারেশন 8 (ঐচ্ছিক)</label><select id="newCalcOp8"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 9 (ঐচ্ছিক)</label><select id="newCalcI"></select></div>
+    <div class="field"><label>অপারেশন 9 (ঐচ্ছিক)</label><select id="newCalcOp9"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 10 (ঐচ্ছিক)</label><select id="newCalcJ"></select></div>
+    <div class="field"><label>অপারেশন 10 (ঐচ্ছিক)</label><select id="newCalcOp10"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 11 (ঐচ্ছিক)</label><select id="newCalcK"></select></div>
+    <div class="field"><label>অপারেশন 11 (ঐচ্ছিক)</label><select id="newCalcOp11"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 12 (ঐচ্ছিক)</label><select id="newCalcL"></select></div>
+    <div class="field"><label>অপারেশন 12 (ঐচ্ছিক)</label><select id="newCalcOp12"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 13 (ঐচ্ছিক)</label><select id="newCalcM"></select></div>
+    <div class="field"><label>অপারেশন 13 (ঐচ্ছিক)</label><select id="newCalcOp13"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 14 (ঐচ্ছিক)</label><select id="newCalcN"></select></div>
+    <div class="field"><label>অপারেশন 14 (ঐচ্ছিক)</label><select id="newCalcOp14"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 15 (ঐচ্ছিক)</label><select id="newCalcO"></select></div>
+    <div class="field"><label>অপারেশন 15 (ঐচ্ছিক)</label><select id="newCalcOp15"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 16 (ঐচ্ছিক)</label><select id="newCalcP"></select></div>
+    <div class="field"><label>অপারেশন 16 (ঐচ্ছিক)</label><select id="newCalcOp16"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 17 (ঐচ্ছিক)</label><select id="newCalcQ"></select></div>
+    <div class="field"><label>অপারেশন 17 (ঐচ্ছিক)</label><select id="newCalcOp17"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 18 (ঐচ্ছিক)</label><select id="newCalcR"></select></div>
+    <div class="field"><label>অপারেশন 18 (ঐচ্ছিক)</label><select id="newCalcOp18"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 19 (ঐচ্ছিক)</label><select id="newCalcS"></select></div>
+    <div class="field"><label>অপারেশন 19 (ঐচ্ছিক)</label><select id="newCalcOp19"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+    <div class="field"><label>ফিল্ড 20 (ঐচ্ছিক)</label><select id="newCalcT"></select></div>
+   </div>
+   <small>প্রয়োজনে ২ থেকে ২০টি আলাদা সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন। ফাঁকা ফিল্ড বাদ যাবে। % অর্থ: আগের মান ÷ পরের মান × ১০০। হিসাবের নিয়মে গুণ/ভাগ আগে, যোগ/বিয়োগ পরে হবে।</small>
   </div>
   <div class="field"><label>আবশ্যিকতা</label><select id="newFieldRequired"><option value="false">ঐচ্ছিক</option><option value="true">আবশ্যিক</option></select></div>
  </div>
@@ -272,7 +304,7 @@ function recalculateFields(){
 }
 function numericSourceFields(){return S.filter(it=>['integer','decimal'].includes(String(it.type||'').split(' ')[0])&&it.name);}
 function fillCalcSourceSelects(){
- const fields=numericSourceFields(),ids=['newCalcA','newCalcB','newCalcC','newCalcD','newCalcE'];
+ const fields=numericSourceFields(),ids=Array.from({length:20},(_,i)=>'newCalc'+String.fromCharCode(65+i));
  ids.forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">-- ফিল্ড নির্বাচন --</option>'+fields.map(it=>`<option value="${escapeHtml(it.name)}">${escapeHtml(clean(it.label)||it.name)} (${escapeHtml(it.name)})</option>`).join('');if(fields.some(it=>it.name===old))el.value=old;});
 }
 function toggleNewCalculatedFields(){const on=$('newFieldType').value==='calculate';$('calcSourceFields').classList.toggle('hidden',!on);if(on)fillCalcSourceSelects();}
@@ -297,7 +329,7 @@ function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
  const name=$('newFieldName').value.trim(),label=$('newFieldLabel').value.trim();
  const type=$('newFieldType').value,required=$('newFieldRequired').value==='true';
- let calcSources=[],calcOperators=[];if(type==='calculate'){fillCalcSourceSelects();const ids=['newCalcA','newCalcB','newCalcC','newCalcD','newCalcE'];calcSources=ids.map(id=>$(id).value).filter(Boolean);if(calcSources.length<2||new Set(calcSources).size!==calcSources.length){alert('কমপক্ষে দুটি এবং প্রতিটি আলাদা সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}const opIds=['newCalcOp1','newCalcOp2','newCalcOp3','newCalcOp4'];for(let i=0;i<calcSources.length-1;i++)calcOperators.push($(opIds[i]).value);}
+ let calcSources=[],calcOperators=[];if(type==='calculate'){fillCalcSourceSelects();const ids=Array.from({length:20},(_,i)=>'newCalc'+String.fromCharCode(65+i));calcSources=ids.map(id=>$(id).value).filter(Boolean);if(calcSources.length<2||new Set(calcSources).size!==calcSources.length){alert('কমপক্ষে দুটি এবং প্রতিটি আলাদা সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}for(let i=0;i<calcSources.length-1;i++)calcOperators.push($('newCalcOp'+(i+1)).value);}
  if(!name||!label){alert('ফিল্ড কোড ও প্রশ্ন/শিরোনাম লিখুন।');return;}
  if(!/^[a-z][a-z0-9_]*$/.test(name)){alert('ফিল্ড কোড ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হবে; শুধু a-z, 0-9 ও underscore ব্যবহার করুন।');return;}
  if(S.some(x=>x.name===name)){alert('এই ফিল্ড কোডটি আগে থেকেই আছে।');return;}
