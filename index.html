@@ -142,10 +142,17 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
  body.printing-individual>#printView th,
  body.printing-individual>#printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
 }
+
+.print-layout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.print-dropzone{border:2px dashed #9db2c8;border-radius:12px;padding:12px;min-height:150px;background:#f8fbff}
+.print-dropzone h3{margin:0 0 4px;font-size:16px}.print-dropzone.drag-over{background:#e8f3ff;border-color:#1764d8}
+.print-zone-item{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;background:white;border:1px solid #d4deea;border-radius:8px;cursor:grab}
+.print-zone-item.dragging{opacity:.45}.print-zone-item input{width:auto}.print-zone-item .handle{color:#1764d8;font-size:18px;cursor:grab}
+@media(max-width:700px){.print-layout-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
-<section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">প্রশাসক-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button><button class="tab hidden" id="builderTab" onclick="showTab('builder')">ফর্ম ডিজাইন</button></div>
+<section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">প্রশাসক-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button><button class="tab hidden" id="builderTab" onclick="showTab('builder')">ফর্ম ডিজাইন</button><button class="tab hidden" id="printSettingsTab" onclick="showTab('printSettings')">প্রিন্ট সেটিংস</button></div>
 <div id="formPanel" class="panel">
 <h2 id="formTitle">নতুন রিপোর্ট জমা দিন</h2><div class="note">প্রথমে সাংগঠনিক স্তর ও বিভাগ নির্বাচন করুন। এরপর Excel ফরমের নির্ধারিত নিয়ম অনুযায়ী আপনার স্তরের প্রযোজ্য স্থান, বিভাগ ও রিপোর্টের ফিল্ডগুলো দেখানো হবে।</div>
 <div id="formFields"></div>
@@ -194,14 +201,7 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 <div id="builderPanel" class="panel hidden">
 <h2>ভিজ্যুয়াল ফর্ম ডিজাইনার</h2>
 <div class="note">এখানে ফিল্ডের নাম/বিবরণ, আবশ্যিকতা, দেখানোর শর্ত এবং ড্রপডাউন অপশন সম্পাদনা করা যাবে। পরিবর্তন Supabase-এ সংরক্ষিত হবে এবং পরবর্তীবার লগইনেও থাকবে। মূল রিপোর্ট ডেটা অপরিবর্তিত থাকবে।</div>
-<div class="builder-order" style="border-style:solid;background:#f7fbff;margin-bottom:16px">
- <strong>প্রিন্ট রিপোর্ট নিয়ন্ত্রণ (Admin)</strong>
- <p class="muted">প্রতিটি সাংগঠনিক স্তরের রিপোর্ট প্রিন্টে কোন ফিল্ড দেখাবে তা নির্বাচন করুন। টিক দেওয়া ফিল্ডগুলোই প্রিন্ট হবে। সেটিংস ফর্ম কনফিগারেশনের সঙ্গে Supabase-এ সংরক্ষিত হবে।</p>
- <div class="field"><label for="printConfigLevel">সাংগঠনিক স্তর নির্বাচন</label><select id="printConfigLevel" onchange="renderPrintFieldSettings()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
- <div class="actions"><button type="button" class="secondary" onclick="setPrintFieldsForLevel(true)">সব ফিল্ড দেখান</button><button type="button" class="secondary" onclick="setPrintFieldsForLevel(false)">সব ফিল্ড বাদ দিন</button></div>
- <div id="printFieldSettings" class="grid"></div>
- <p id="printConfigMsg" class="muted"></p>
-</div>
+
 <div class="builder-order"><strong>ফর্মের ক্রম পরিবর্তন (Drag &amp; Drop)</strong>
 <p class="muted">আইটেম ধরে টেনে উপরে/নিচে সরান। গ্রুপের ভেতরের ফিল্ডগুলো একসঙ্গে থাকবে। স্থায়ী করতে শেষে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।</p>
 <div id="builderOrderList" class="builder-order-list"></div></div>
@@ -293,6 +293,17 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 <p class="muted">Excel Import করলে survey, choices ও settings শিট যাচাই করে খসড়ায় লোড হবে। স্থায়ী করতে পরে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন। Excel Export বর্তমান ফর্মের তিনটি শিট তৈরি করবে।</p>
 <p id="builderMsg" class="muted"></p>
 </div>
+<div id="printSettingsPanel" class="panel hidden">
+<h2>প্রিন্ট সেটিংস — Admin</h2>
+<div class="note">প্রতিটি সাংগঠনিক স্তরের জন্য প্রিন্টে দেখানো ফিল্ড নির্বাচন করুন। ফিল্ডগুলোকে টেনে বিভিন্ন জায়গায় (হেডার, মূল অংশ, পাশের তথ্য, ফুটার) বসান। সংরক্ষণের পর ঐ স্তরের রিপোর্টে এই বিন্যাস ব্যবহার হবে।</div>
+<div class="field" style="max-width:360px"><label>সাংগঠনিক স্তর</label><select id="printConfigLevel" onchange="renderPrintLayoutEditor()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
+<div class="actions"><button type="button" onclick="setAllPrintFields(true)">সব ফিল্ড দেখান</button><button type="button" onclick="setAllPrintFields(false)">সব ফিল্ড বাদ দিন</button><button type="button" class="primary" onclick="savePrintSettings()">প্রিন্ট সেটিংস সংরক্ষণ</button></div>
+<div class="print-layout-grid">
+ <section class="print-dropzone" data-zone="header"><h3>১. হেডার / শিরোনাম</h3><p class="muted">রিপোর্টের শুরুতে দেখাবে</p><div class="print-zone-items" id="printZoneHeader"></div></section>
+ <section class="print-dropzone" data-zone="main"><h3>২. মূল রিপোর্টের অংশ</h3><p class="muted">প্রধান তথ্য ও পরিসংখ্যান</p><div class="print-zone-items" id="printZoneMain"></div></section>
+ <section class="print-dropzone" data-zone="side"><h3>৩. পাশের তথ্য</h3><p class="muted">সংক্ষিপ্ত/সহায়ক তথ্য</p><div class="print-zone-items" id="printZoneSide"></div></section>
+ <section class="print-dropzone" data-zone="footer"><h3>৪. ফুটার / মন্তব্য ও স্বাক্ষর</h3><p class="muted">শেষে দেখাবে</p><div class="print-zone-items" id="printZoneFooter"></div></section>
+</div><p id="printConfigMsg" class="muted"></p></div>
 <div id="printView" class="print-view hidden"></div>
 </div>
 </main>
@@ -461,13 +472,15 @@ function setPreviousMonthDefault(){const el=document.querySelector('#formFields 
 const ORIGINAL_FORM=JSON.parse(JSON.stringify(DB));
 let builderSelectedName='';
 let PRINT_CONFIG={};
+let PRINT_LAYOUT={};
+let printDragName=null;
 async function loadFormConfig(){
  const {data,error}=await sb.from('form_config').select('config').eq('id',1).maybeSingle();
  if(error){console.warn('Form config table not ready; using embedded Excel form.',error.message);return;}
  if(data?.config?.survey&&data?.config?.choices){
    DB.survey=data.config.survey;DB.choices=data.config.choices;S=DB.survey;C=DB.choices;
  }
- PRINT_CONFIG=data?.config?.print_config||{};
+ PRINT_CONFIG=data?.config?.print_config||{};PRINT_LAYOUT=data?.config?.print_layout||{};
 }
 function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
@@ -590,18 +603,30 @@ function printableItems(){
  const types=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total','running_total']);
  return S.filter(it=>!ignored.has(it.name)&&types.has(String(it.type||'').split(' ')[0]));
 }
-function defaultPrintFields(){const names=printableItems().map(x=>x.name);PRINT_LEVELS.forEach(([lv])=>{if(!Array.isArray(PRINT_CONFIG[lv]))PRINT_CONFIG[lv]=names.slice();});}
-function renderPrintFieldSettings(){
- if(currentProfile?.role!=='admin')return;
- defaultPrintFields();const level=$('printConfigLevel').value,selected=new Set(PRINT_CONFIG[level]||[]);
- $('printFieldSettings').innerHTML=printableItems().map(it=>`<label class="field" style="display:flex;gap:9px;align-items:center;border:1px solid #dbe3ea;border-radius:8px;padding:9px"><input type="checkbox" class="print-field-toggle" value="${escapeHtml(it.name)}" ${selected.has(it.name)?'checked':''} onchange="updatePrintFieldSelection()"><span>${escapeHtml(clean(it.label)||it.name)} <small class="muted">(${escapeHtml(it.name)})</small></span></label>`).join('')||'<p class="muted">প্রিন্টযোগ্য কোনো ফিল্ড পাওয়া যায়নি।</p>';
+function defaultPrintFields(){const names=printableItems().map(x=>x.name);PRINT_LEVELS.forEach(([lv])=>{if(!Array.isArray(PRINT_CONFIG[lv]))PRINT_CONFIG[lv]=names.slice();if(!PRINT_LAYOUT[lv])PRINT_LAYOUT[lv]={header:[],main:names.slice(),side:[],footer:[]};});}
+function renderPrintLayoutEditor(){
+ if(currentProfile?.role!=='admin')return;defaultPrintFields();const lv=$('printConfigLevel').value,layout=PRINT_LAYOUT[lv];
+ const names=new Set(printableItems().map(x=>x.name));
+ // Reconcile new/deleted form fields without losing existing placements.
+ for(const z of ['header','main','side','footer'])layout[z]=(layout[z]||[]).filter(n=>names.has(n));
+ const placed=new Set(['header','main','side','footer'].flatMap(z=>layout[z]));
+ printableItems().forEach(it=>{if(!placed.has(it.name)&&PRINT_CONFIG[lv].includes(it.name))layout.main.push(it.name);});
+ const labels=new Map(printableItems().map(it=>[it.name,clean(it.label)||it.name]));
+ for(const z of ['header','main','side','footer']){
+  const host=$('printZone'+z[0].toUpperCase()+z.slice(1));
+  host.innerHTML=layout[z].map(name=>`<div class="print-zone-item" draggable="true" data-field="${escapeHtml(name)}"><span class="handle">⠿</span><input type="checkbox" ${PRINT_CONFIG[lv].includes(name)?'checked':''} aria-label="প্রিন্টে দেখান" onchange="togglePrintField('${escapeHtml(name)}',this.checked)"><span>${escapeHtml(labels.get(name)||name)} <small class="muted">(${escapeHtml(name)})</small></span></div>`).join('')||'<p class="muted">এখানে ফিল্ড টেনে আনুন</p>';
+  host.querySelectorAll('.print-zone-item').forEach(el=>{el.addEventListener('dragstart',e=>{printDragName=el.dataset.field;el.classList.add('dragging');e.dataTransfer.setData('text/plain',printDragName);e.dataTransfer.effectAllowed='move';});el.addEventListener('dragend',()=>{printDragName=null;el.classList.remove('dragging');});});
+ }
+ document.querySelectorAll('.print-dropzone').forEach(zone=>{zone.ondragover=e=>{e.preventDefault();zone.classList.add('drag-over')};zone.ondragleave=()=>zone.classList.remove('drag-over');zone.ondrop=e=>{e.preventDefault();zone.classList.remove('drag-over');const name=printDragName||e.dataTransfer.getData('text/plain');if(!name)return;for(const z of ['header','main','side','footer'])layout[z]=layout[z].filter(n=>n!==name);const target=zone.dataset.zone;layout[target].push(name);renderPrintLayoutEditor();markPrintDraft();};});
 }
-function updatePrintFieldSelection(){const level=$('printConfigLevel').value;PRINT_CONFIG[level]=Array.from(document.querySelectorAll('.print-field-toggle:checked')).map(x=>x.value);$('printConfigMsg').textContent='পরিবর্তন খসড়ায় রাখা হয়েছে। স্থায়ী করতে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।';}
-function setPrintFieldsForLevel(show){document.querySelectorAll('.print-field-toggle').forEach(x=>x.checked=show);updatePrintFieldSelection();}
+function togglePrintField(name,checked){const lv=$('printConfigLevel').value;const set=new Set(PRINT_CONFIG[lv]||[]);checked?set.add(name):set.delete(name);PRINT_CONFIG[lv]=Array.from(set);markPrintDraft();}
+function setAllPrintFields(show){const lv=$('printConfigLevel').value;PRINT_CONFIG[lv]=show?printableItems().map(x=>x.name):[];renderPrintLayoutEditor();markPrintDraft();}
+function markPrintDraft(){$('printConfigMsg').textContent='পরিবর্তন খসড়ায় রাখা হয়েছে। “প্রিন্ট সেটিংস সংরক্ষণ” চাপুন।';}
+async function savePrintSettings(){if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('printConfigMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('printConfigMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'প্রিন্ট সেটিংস সংরক্ষিত হয়েছে।';}
 async function publishFormConfig(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}
  $('builderMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';
- defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG},updated_at:new Date().toISOString(),updated_by:currentUser.id};
+ defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT},updated_at:new Date().toISOString(),updated_by:currentUser.id};
  const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});
  if(error){$('builderMsg').textContent='সংরক্ষণ হয়নি: '+error.message+'। আগে form-config-setup-correct.sql ফাইলটি Supabase SQL Editor-এ রান করুন।';return;}
  DB.survey=S;DB.choices=C;$('builderMsg').textContent='ফর্ম ডিজাইন সফলভাবে সংরক্ষিত ও প্রকাশিত হয়েছে।';
@@ -698,7 +723,7 @@ function restoreFormDefaults(){
  builderSelectedName='';renderBuilderList();renderForm();applyProfileScope();$('builderMsg').textContent='মূল Excel ফরমে ফিরেছে। স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 
-function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder'){renderBuilderList();renderPrintFieldSettings()}}
+function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printSettingsPanel').classList.toggle('hidden',tab!=='printSettings');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');$('printSettingsTab').classList.toggle('active',tab==='printSettings');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList();if(tab==='printSettings')renderPrintLayoutEditor()}
 function reportLabel(n,v){let it=S.find(x=>x.name===n);if(!it||!v)return v;let list=(it.type.split(' ')[1]||'').trim();return labelFor(list,v)}
 function reportAreaKey(d){return JSON.stringify([d.upozila||'',d.union||'',d.word||'',d.unit||'']);}
 function reportAreaLabel(d){return [labelFor('upozila_list',d.upozila),labelFor('union_list',d.union),labelFor('ward_list',d.word),labelFor('village_list',d.unit)].filter(Boolean).join(' › ')||'এলাকা উল্লেখ নেই';}
@@ -839,7 +864,7 @@ function buildPrintSections(data){
  const sections=[];let current={title:'সাংগঠনিক তথ্য',rows:[]};sections.push(current);let groupStack=[];
  const ignored=new Set(['today','report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month','report_year']);
  const valueTypes=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total']);
- const allowed=Array.isArray(PRINT_CONFIG[data.report_level])?new Set(PRINT_CONFIG[data.report_level]):null;
+ const allowed=Array.isArray(PRINT_CONFIG[data.report_level])?new Set(PRINT_CONFIG[data.report_level]):null;const layout=PRINT_LAYOUT[data.report_level]||{};const layoutOrder=['header','main','side','footer'].flatMap(z=>layout[z]||[]);const orderIndex=new Map(layoutOrder.map((n,i)=>[n,i]));
  const addRow=(it)=>{if(allowed&&!allowed.has(it.name))return;const val=printValueForItem(it,data);if(val!==''&&val!==undefined)current.rows.push([clean(it.label)||it.name,String(val)]);};
  S.forEach(it=>{
   const t=String(it.type||'').split(' ')[0];
@@ -854,7 +879,7 @@ function buildPrintSections(data){
   if(ignored.has(it.name)||!valueTypes.has(t)||it.name==='form_header')return;
   addRow(it);
  });
- return sections.filter(x=>x.rows.length);
+ const labelOrder=new Map(printableItems().map(it=>[clean(it.label)||it.name,orderIndex.has(it.name)?orderIndex.get(it.name):99999]));sections.forEach(sec=>sec.rows.sort((a,b)=>(labelOrder.get(a[0])??99999)-(labelOrder.get(b[0])??99999)));return sections.filter(x=>x.rows.length);
 }
 async function viewReport(id){
  let r=await fetchReport(id);if(!r)return;currentPrint=r;const d=r.data||{};
@@ -866,7 +891,10 @@ async function viewReport(id){
   ['সন',new Date(r.created_at).getFullYear()]
  ].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
  const sections=buildPrintSections(d);
- const htmlSections=sections.map((sec,i)=>`<section class="print-section"><h2>${escapeHtml(sec.title)}</h2><table><thead><tr><th style="width:7%">ক্র.</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${sec.rows.map((row,j)=>`<tr><td style="text-align:center">${(j+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`).join('');
+ const layout=PRINT_LAYOUT[d.report_level]||{};const fieldLabels=new Map(printableItems().map(it=>[clean(it.label)||it.name,it.name]));
+ const placement=new Map();for(const zone of ['header','main','side','footer'])for(const name of (layout[zone]||[]))placement.set(clean(S.find(it=>it.name===name)?.label)||name,zone);
+ const allRows=sections.flatMap(sec=>sec.rows);const zoneTitles={header:'রিপোর্টের শিরোনাম ও পরিচিতি',main:'মূল রিপোর্ট',side:'অতিরিক্ত তথ্য',footer:'মন্তব্য ও সমাপনী তথ্য'};
+ const htmlSections=['header','main','side','footer'].map(zone=>{const rows=allRows.filter(row=>(placement.get(row[0])||'main')===zone);if(!rows.length)return '';return `<section class="print-section"><h2>${zoneTitles[zone]}</h2><table><thead><tr><th style="width:7%">ক্র.</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${rows.map((row,j)=>`<tr><td style="text-align:center">${(j+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`;}).join('');
  $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>জেলা/মহানগর সংগঠনের</h1><div class="subtitle">মাসিক সাংগঠনিক রিপোর্ট</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="window.print()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">ফিরে যান</button></div>`;
  $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');
  const pv=$('printView');
