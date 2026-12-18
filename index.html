@@ -26,6 +26,22 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 .builder-order-item.dragging{opacity:.45}.builder-order-item.drag-over{border:2px dashed #155eef;background:#eef4ff}
 .builder-order-item .drag-handle{font-size:19px;color:#155eef}.builder-order-item .order-index{min-width:28px;color:#667085;font-size:12px}
 .builder-order-item .order-label{flex:1;min-width:0}.builder-order-item small{display:block;color:#667085;font-size:11px}
+
+.aggregate-panel{border:1px solid #d6e2f2;border-radius:12px;padding:14px;margin:12px 0 18px;background:#f8fbff}
+.aggregate-report{background:#fff;border:1px solid #d8dee8;border-radius:10px;padding:18px;margin:14px 0}
+.aggregate-report h2,.aggregate-report h3{text-align:center;margin:6px 0}
+.aggregate-report .report-meta{text-align:center;color:#475467;margin:8px 0 16px}
+.aggregate-report table{width:100%;border-collapse:collapse;margin-top:12px}
+.aggregate-report th,.aggregate-report td{border:1px solid #cbd5e1;padding:7px;text-align:left}
+.aggregate-report th{background:#f1f5f9}
+@media print{
+ body *{visibility:hidden!important}
+ #aggregateReport,#aggregateReport *{visibility:visible!important}
+ #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+ .aggregate-report table{font-size:10pt}
+ .aggregate-report tr{break-inside:avoid}
+ @page{size:A4 portrait;margin:14mm}
+}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
@@ -35,7 +51,28 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 <div id="formFields"></div>
 <div class="actions"><button class="primary" onclick="saveReport()">রিপোর্ট জমা দিন</button><button onclick="resetForm()">ফর্ম পরিষ্কার</button></div>
 </div>
-<div id="listPanel" class="panel hidden"><h2>জমাকৃত রিপোর্টসমূহ</h2><div class="grid"><div class="field"><label>খুঁজুন (দায়িত্বশীল/এলাকা/বিভাগ)</label><input id="searchBox" oninput="renderReports()" placeholder="নাম বা এলাকার নাম লিখুন"></div><div class="field"><label>মাস</label><select id="monthFilter" onchange="renderReports()"><option value="">সকল মাস</option></select></div></div><div id="reports"></div></div>
+<div id="listPanel" class="panel hidden"><h2>জমাকৃত রিপোর্টসমূহ</h2>
+<div class="aggregate-panel no-print">
+ <h3>এলাকাভিত্তিক সমন্বিত রিপোর্ট</h3>
+ <div class="grid">
+  <div class="field"><label>রিপোর্টের স্তর</label><select id="aggLevel" onchange="aggregateLevelChanged()">
+   <option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option>
+  </select></div>
+  <div class="field" id="aggUpazilaWrap"><label>উপজেলা/জেলা ইউনিট</label><select id="aggUpazila" onchange="aggregateUpazilaChanged()"></select></div>
+  <div class="field" id="aggUnionWrap"><label>পৌরসভা/ইউনিয়ন</label><select id="aggUnion" onchange="aggregateUnionChanged()"></select></div>
+  <div class="field" id="aggWardWrap"><label>ওয়ার্ড</label><select id="aggWard" onchange="aggregateWardChanged()"></select></div>
+  <div class="field" id="aggUnitWrap"><label>ইউনিট/গ্রাম</label><select id="aggUnit"></select></div>
+  <div class="field"><label>রিপোর্টের সন</label><select id="aggYear"></select></div>
+  <div class="field"><label>রিপোর্টের ধরন</label><select id="aggPeriod" onchange="aggregatePeriodChanged()">
+   <option value="month">মাসিক</option><option value="q1">জানুয়ারি–মার্চ (ত্রৈমাসিক)</option><option value="h1">জানুয়ারি–জুন (ষান্মাসিক)</option><option value="m9">জানুয়ারি–সেপ্টেম্বর</option><option value="year">জানুয়ারি–ডিসেম্বর (বার্ষিক)</option>
+  </select></div>
+  <div class="field" id="aggMonthWrap"><label>মাস</label><select id="aggMonth"></select></div>
+ </div>
+ <div class="actions"><button class="primary" onclick="generateAggregateReport()">রিপোর্ট দেখুন</button><button class="secondary" onclick="printAggregateReport()">প্রিন্ট করুন</button></div>
+ <p class="muted" id="aggStatus">এলাকা, সন ও সময় নির্বাচন করে রিপোর্ট দেখুন।</p>
+</div>
+<div id="aggregateReport" class="aggregate-report hidden"></div>
+<div class="grid"><div class="field"><label>খুঁজুন (দায়িত্বশীল/এলাকা/বিভাগ)</label><input id="searchBox" oninput="renderReports()" placeholder="নাম বা এলাকার নাম লিখুন"></div><div class="field"><label>মাস</label><select id="monthFilter" onchange="renderReports()"><option value="">সকল মাস</option></select></div></div><div id="reports"></div></div>
 <div id="usersPanel" class="panel hidden">
 <h2>ব্যবহারকারী ব্যবস্থাপনা</h2>
 <div class="note">এখান থেকে নতুন অ্যাকাউন্ট তৈরি, দায়িত্ব/এলাকা পরিবর্তন এবং অ্যাকাউন্ট নিষ্ক্রিয় করা যাবে।</div>
@@ -402,7 +439,111 @@ function restoreFormDefaults(){
 
 function showTab(tab){$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList()}
 function reportLabel(n,v){let it=S.find(x=>x.name===n);if(!it||!v)return v;let list=(it.type.split(' ')[1]||'').trim();return labelFor(list,v)}
-async function renderReports(){if(!currentUser)return;let {data:all,error}=await sb.from('reports').select('id,created_at,data,user_id').order('created_at',{ascending:false});if(error){$('reports').innerHTML='রিপোর্ট লোড হয়নি: '+error.message;return;}let q=($('searchBox').value||'').toLowerCase(),m=$('monthFilter').value;let filtered=(all||[]).filter(r=>{let d=r.data;return(!m||d.report_month===m)&&(!q||[d.ameer_name,meta(d)].join(' ').toLowerCase().includes(q));});$('reports').innerHTML=filtered.length?filtered.map(r=>`<div class="report"><h3>${r.data.ameer_name||'নাম নেই'} — ${reportLabel('report_month',r.data.report_month)}</h3><div class="muted">${meta(r.data)} · ${new Date(r.created_at).toLocaleString('bn-BD')}</div><div class="actions"><button class="secondary" onclick="viewReport('${r.id}')">দেখুন</button>${r.user_id===currentUser.id?`<button onclick="editReport('${r.id}')">সম্পাদনা</button><button onclick="deleteReport('${r.id}')">মুছুন</button>`:''}</div></div>`).join(''):'<p class="muted">কোনো রিপোর্ট পাওয়া যায়নি।</p>';}
+async function renderReports(){if(!currentUser)return;let {data:all,error}=await sb.from('reports').select('id,created_at,data,user_id').order('created_at',{ascending:false});if(error){$('reports').innerHTML='রিপোর্ট লোড হয়নি: '+error.message;return;}initAggregateFilters(all||[]);let q=($('searchBox').value||'').toLowerCase(),m=$('monthFilter').value;let filtered=(all||[]).filter(r=>{let d=r.data;return(!m||d.report_month===m)&&(!q||[d.ameer_name,meta(d)].join(' ').toLowerCase().includes(q));});$('reports').innerHTML=filtered.length?filtered.map(r=>`<div class="report"><h3>${r.data.ameer_name||'নাম নেই'} — ${reportLabel('report_month',r.data.report_month)}</h3><div class="muted">${meta(r.data)} · ${new Date(r.created_at).toLocaleString('bn-BD')}</div><div class="actions"><button class="secondary" onclick="viewReport('${r.id}')">দেখুন</button>${r.user_id===currentUser.id?`<button onclick="editReport('${r.id}')">সম্পাদনা</button><button onclick="deleteReport('${r.id}')">মুছুন</button>`:''}</div></div>`).join(''):'<p class="muted">কোনো রিপোর্ট পাওয়া যায়নি।</p>';}
+
+const AGG_MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+function aggChoice(list){return DB.choices[list]||[];}
+function aggLabel(list,value){return aggChoice(list).find(x=>x.name===value)?.label||value||'';}
+function fillAggSelect(id,list,placeholder){
+ const el=$(id);if(!el)return;
+ const opts=aggChoice(list);
+ el.innerHTML=`<option value="">${placeholder||'নির্বাচন করুন'}</option>`+opts.map(x=>`<option value="${escapeHtml(x.name)}">${escapeHtml(x.label)}</option>`).join('');
+}
+function aggregateLevelChanged(){
+ const level=$('aggLevel').value;
+ $('aggUpazilaWrap').classList.toggle('hidden',level==='zila');
+ $('aggUnionWrap').classList.toggle('hidden',!['pouro','union','ward','unit'].includes(level));
+ $('aggWardWrap').classList.toggle('hidden',!['ward','unit'].includes(level));
+ $('aggUnitWrap').classList.toggle('hidden',level!=='unit');
+ fillAggSelect('aggUpazila','upozila_list','উপজেলা/জেলা ইউনিট');
+ fillAggSelect('aggUnion','union_list','পৌরসভা/ইউনিয়ন');
+ fillAggSelect('aggWard','ward_list','ওয়ার্ড');
+ fillAggSelect('aggUnit','village_list','ইউনিট/গ্রাম');
+ aggregateUpazilaChanged();
+}
+function aggregateUpazilaChanged(){
+ const up=$('aggUpazila').value, level=$('aggLevel').value;
+ const list=aggChoice('union_list').filter(x=>!up||x.upozila===up);
+ $('aggUnion').innerHTML='<option value="">পৌরসভা/ইউনিয়ন নির্বাচন করুন</option>'+list.map(x=>`<option value="${escapeHtml(x.name)}">${escapeHtml(x.label)}</option>`).join('');
+ aggregateUnionChanged();
+}
+function aggregateUnionChanged(){
+ const un=$('aggUnion').value;
+ const list=aggChoice('village_list').filter(x=>!un||x.union===un);
+ $('aggWard').innerHTML='<option value="">ওয়ার্ড নির্বাচন করুন</option>'+aggChoice('ward_list').filter(w=>!un||list.some(v=>v.word===w.name)).map(x=>`<option value="${escapeHtml(x.name)}">${escapeHtml(x.label)}</option>`).join('');
+ aggregateWardChanged();
+}
+function aggregateWardChanged(){
+ const un=$('aggUnion').value,ward=$('aggWard').value;
+ const list=aggChoice('village_list').filter(x=>(!un||x.union===un)&&(!ward||x.word===ward));
+ $('aggUnit').innerHTML='<option value="">ইউনিট/গ্রাম নির্বাচন করুন</option>'+list.map(x=>`<option value="${escapeHtml(x.name)}">${escapeHtml(x.label)}</option>`).join('');
+}
+function aggregatePeriodChanged(){$('aggMonthWrap').classList.toggle('hidden',$('aggPeriod').value!=='month');}
+function initAggregateFilters(all){
+ if(!$('aggYear').dataset.ready){
+  aggregateLevelChanged();
+  const years=[...new Set((all||[]).map(r=>new Date(r.created_at).getFullYear()).filter(Number.isFinite))].sort((a,b)=>b-a);
+  if(!years.length)years.push(new Date().getFullYear());
+  $('aggYear').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  $('aggMonth').innerHTML=AGG_MONTHS.map(m=>`<option value="${m}">${aggLabel('month_list',m)}</option>`).join('');
+  $('aggMonth').value=AGG_MONTHS[new Date().getMonth()]||'january';
+  $('aggYear').dataset.ready='1';
+  aggregatePeriodChanged();
+ }
+}
+function aggregateScopeMatches(d,level){
+ const up=$('aggUpazila').value,un=$('aggUnion').value,w=$('aggWard').value,u=$('aggUnit').value;
+ // Aggregate only the lowest-level unit submissions for parent areas to avoid
+ // double counting reports that have already been summarized at higher levels.
+ if(level==='zila')return true;
+ if(up&&d.upozila!==up)return false;
+ if(['pouro','union','ward','unit'].includes(level)&&un&&d.union!==un)return false;
+ if(['ward','unit'].includes(level)&&w&&d.word!==w)return false;
+ if(level==='unit'&&u&&d.unit!==u)return false;
+ return true;
+}
+function aggregatePeriodMonths(){
+ const p=$('aggPeriod').value;
+ if(p==='month')return [ $('aggMonth').value ];
+ return AGG_MONTHS.slice(0,({q1:3,h1:6,m9:9,year:12})[p]||12);
+}
+async function generateAggregateReport(){
+ if(!currentUser)return;
+ const level=$('aggLevel').value,year=Number($('aggYear').value),months=aggregatePeriodMonths();
+ if(level!=='zila'&&!$('aggUpazila').value){alert('উপজেলা/জেলা ইউনিট নির্বাচন করুন।');return;}
+ if(['pouro','union','ward','unit'].includes(level)&&!$('aggUnion').value){alert('পৌরসভা/ইউনিয়ন নির্বাচন করুন।');return;}
+ if(['ward','unit'].includes(level)&&!$('aggWard').value){alert('ওয়ার্ড নির্বাচন করুন।');return;}
+ if(level==='unit'&&!$('aggUnit').value){alert('ইউনিট নির্বাচন করুন।');return;}
+ $('aggStatus').textContent='রিপোর্ট হিসাব করা হচ্ছে…';
+ const {data:all,error}=await sb.from('reports').select('id,created_at,data,user_id').order('created_at',{ascending:true});
+ if(error){$('aggStatus').textContent='রিপোর্ট লোড হয়নি: '+error.message;return;}
+ const sourceLevel=level==='unit'?'unit':'unit';
+ const selected=(all||[]).filter(r=>{
+  const d=r.data||{},dt=new Date(r.created_at);
+  return d.report_level===sourceLevel&&dt.getFullYear()===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
+ });
+ const numericFields=S.filter(it=>['integer','decimal'].includes(String(it.type).split(' ')[0])&&it.name);
+ const totals=numericFields.map(it=>({name:it.name,label:clean(it.label)||it.name,value:selected.reduce((sum,r)=>{const n=Number((r.data||{})[it.name]);return sum+(Number.isFinite(n)?n:0);},0)})).filter(x=>x.value!==0);
+ const area=level==='zila'?'সম্পূর্ণ জেলা':[
+  aggLabel('upozila_list',$('aggUpazila').value),
+  ['pouro','union','ward','unit'].includes(level)?aggLabel('union_list',$('aggUnion').value):'',
+  ['ward','unit'].includes(level)?aggLabel('ward_list',$('aggWard').value):'',
+  level==='unit'?aggLabel('village_list',$('aggUnit').value):''
+ ].filter(Boolean).join(' · ');
+ const period=$('aggPeriod').value==='month'?aggLabel('month_list',months[0]):({q1:'জানুয়ারি–মার্চ (ত্রৈমাসিক)',h1:'জানুয়ারি–জুন (ষান্মাসিক)',m9:'জানুয়ারি–সেপ্টেম্বর',year:'জানুয়ারি–ডিসেম্বর (বার্ষিক)'})[$('aggPeriod').value];
+ const levelLabel=aggLabel('level_list',level)||({zila:'জেলা',upozila:'উপজেলা',pouro:'পৌরসভা',union:'ইউনিয়ন',ward:'ওয়ার্ড',unit:'ইউনিট'})[level];
+ $('aggregateReport').classList.remove('hidden');
+ $('aggregateReport').innerHTML=`<h2>সমন্বিত মাসিক/পর্যায়ভিত্তিক রিপোর্ট</h2><h3>${escapeHtml(area)}</h3>
+ <div class="report-meta">${escapeHtml(levelLabel)} · ${year} · ${escapeHtml(period)}<br>অন্তর্ভুক্ত ইউনিট পর্যায়ের রিপোর্ট: ${selected.length}টি</div>
+ ${totals.length?`<table><thead><tr><th style="width:60px">ক্রম</th><th>বিবরণ</th><th style="width:130px">মোট</th></tr></thead><tbody>${totals.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.label.replace(/\\*/g,''))}</td><td>${x.value.toLocaleString('bn-BD')}</td></tr>`).join('')}</tbody></table>`:'<p style="text-align:center">নির্বাচিত সময় ও এলাকার জন্য কোনো ইউনিট পর্যায়ের জমাকৃত রিপোর্ট পাওয়া যায়নি।</p>'}
+ <p style="margin-top:18px;font-size:10pt">প্রস্তুতের তারিখ: ${new Date().toLocaleDateString('bn-BD')} · উৎস: জমাকৃত ইউনিট পর্যায়ের রিপোর্টসমূহ</p>`;
+ $('aggStatus').textContent=`${selected.length}টি ইউনিট রিপোর্ট থেকে হিসাব সম্পন্ন হয়েছে।`;
+}
+function printAggregateReport(){
+ if($('aggregateReport').classList.contains('hidden')){alert('প্রথমে “রিপোর্ট দেখুন” চাপুন।');return;}
+ window.print();
+}
+
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
 async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();}
