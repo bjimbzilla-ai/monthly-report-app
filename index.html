@@ -103,8 +103,8 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
  <div class="grid">
   <div class="field"><label>ফিল্ড কোড *</label><input id="newFieldName" placeholder="যেমন: new_question"></div>
   <div class="field"><label>প্রশ্ন/শিরোনাম *</label><input id="newFieldLabel" placeholder="নতুন প্রশ্নের নাম লিখুন"></div>
-  <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType" onchange="toggleNewCalculatedFields()"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option><option value="calculate">স্বয়ংক্রিয় হিসাব (calculated)</option><option value="previous_total">বিগত মাসগুলোর সমষ্টি (cumulative)</option></select></div>
-  <div class="field hidden" id="previousTotalSource" style="grid-column:1/-1"><label>যে সংখ্যাভিত্তিক ফিল্ডের বিগত মাসের সমষ্টি দেখাবেন</label><select id="newPreviousTotalSource"></select><p class="muted">নির্বাচিত স্তর, বিভাগ ও এলাকা অনুযায়ী জানুয়ারি থেকে নির্বাচিত রিপোর্ট মাসের আগের মাস পর্যন্ত জমা রিপোর্টের যোগফল দেখাবে।</p></div>
+  <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType" onchange="toggleNewCalculatedFields()"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option><option value="calculate">স্বয়ংক্রিয় হিসাব (calculated)</option><option value="previous_total">বিগত মাসগুলোর সমষ্টি (cumulative)</option><option value="running_total">ক্রমযোজিত বর্তমান মোট (running total)</option></select></div>
+  <div class="field hidden" id="previousTotalSource" style="grid-column:1/-1"><label>যে সংখ্যাভিত্তিক ফিল্ডের বিগত মাসের সমষ্টি দেখাবেন</label><select id="newPreviousTotalSource"></select><p class="muted">নির্বাচিত স্তর, বিভাগ ও এলাকা অনুযায়ী আগের মাসগুলোর যোগফল দেখাবে।</p></div>
   <div class="field hidden" id="calcSourceFields" style="grid-column:1/-1"><label>হিসাবের ফিল্ড ও অপারেশন (সর্বোচ্চ ২০টি ফিল্ড)</label>
    <div class="grid">
     <div class="field"><label>ফিল্ড 1</label><select id="newCalcA"></select></div>
@@ -229,7 +229,7 @@ function optionsFor(item){
 function fieldHTML(item){
  let n=item.name,lab=clean(item.label)||n,req=item.required?'required':'',t=item.type.split(' ')[0],input='';
  if(t==='note')return `<div class="note">${clean(item.label)}</div>`;
- if(t==='calculate')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় হিসাব"><small>নির্বাচিত সংখ্যার ফিল্ড ও অপারেশন অনুযায়ী ফলাফল আসবে।</small></div>`;
+ if(t==='calculate'||t==='previous_total'||t==='running_total')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় হিসাব"><small>${t==='running_total'?'বিগত মাসের মোটের সঙ্গে চলতি মাসের সংখ্যা যোগ হবে।':t==='previous_total'?'বিগত মাসগুলোর সমষ্টি দেখাবে।':'নির্বাচিত সংখ্যার ফিল্ড ও অপারেশন অনুযায়ী ফলাফল আসবে।'}</small></div>`;
  if(t==='select_one'||t==='select_multiple'){
    let opts=optionsFor(item);input=`<select name="${n}" ${req}><option value="">-- নির্বাচন করুন --</option>${opts.map(o=>`<option value="${o.name}">${o.label}</option>`).join('')}</select>`;
  }else if(t==='today'||t==='text'||t==='integer'||t==='decimal'||t==='date'||t==='time'){
@@ -244,7 +244,7 @@ function renderForm(){
   if(t==='begin_group'){out+=`<section class="section ${it.hidden?'hidden':''}" data-config-hidden="${it.hidden?'1':'0'}" data-relevant="${encodeURIComponent(it.relevant)}"><h3>${clean(it.label)||''}</h3><div class="grid">`;stack.push(it.name);return}
   if(t==='end_group'){out+='</div></section>';stack.pop();return}
   if(t==='note'){out+=`<div class="note ${it.hidden?'hidden':''}" data-config-hidden="${it.hidden?'1':'0'}" data-relevant="${encodeURIComponent(it.relevant||'')}">${clean(it.label)}</div>`;return}
-  if(['today','text','integer','decimal','date','time','select_one','select_multiple','calculate'].includes(t)){
+  if(['today','text','integer','decimal','date','time','select_one','select_multiple','calculate','previous_total','running_total'].includes(t)){
     out+=fieldHTML(it);
   }
  });
@@ -256,8 +256,8 @@ function renderForm(){
    } else refreshSelects(e.target.name);
    applyRelevance();
  }});
- $('formFields').addEventListener('input',e=>{if(e.target.name==='report_level'||e.target.name==='bibhag_name')applyRelevance();recalculateFields();});
- recalculateFields();applyRelevance();
+ $('formFields').addEventListener('input',e=>{if(e.target.name==='report_level'||e.target.name==='bibhag_name')applyRelevance();recalculateFields();updatePreviousMonthTotals();});
+ recalculateFields();applyRelevance();updatePreviousMonthTotals();updatePreviousMonthTotals();
 }
 function refreshSelects(changed){
  let fields=S.filter(x=>x.type.startsWith('select_one')||x.type.startsWith('select_multiple'));
@@ -304,7 +304,7 @@ function recalculateFields(){
  });
 }
 async function updatePreviousMonthTotals(){
- const items=S.filter(it=>it.type==='previous_total'&&it.previous_total_source);
+ const items=S.filter(it=>['previous_total','running_total'].includes(it.type)&&it.previous_total_source);
  if(!items.length||!currentUser)return;
  const level=getVal('report_level'),division=getVal('bibhag_name'),month=getVal('report_month');
  const monthIndex=AGG_MONTHS.indexOf(month),year=new Date().getFullYear();
@@ -331,7 +331,7 @@ function fillCalcSourceSelects(){
  ids.forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">-- ফিল্ড নির্বাচন --</option>'+fields.map(it=>`<option value="${escapeHtml(it.name)}">${escapeHtml(clean(it.label)||it.name)} (${escapeHtml(it.name)})</option>`).join('');if(fields.some(it=>it.name===old))el.value=old;});
 }
 function toggleNewCalculatedFields(){
- const type=$('newFieldType').value,calc=type==='calculate',prev=type==='previous_total';
+ const type=$('newFieldType').value,calc=type==='calculate',prev=['previous_total','running_total'].includes(type);
  $('calcSourceFields').classList.toggle('hidden',!calc);
  $('previousTotalSource').classList.toggle('hidden',!prev);
  if(calc)fillCalcSourceSelects();
@@ -363,12 +363,12 @@ function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
  const name=$('newFieldName').value.trim(),label=$('newFieldLabel').value.trim();
  const type=$('newFieldType').value,required=$('newFieldRequired').value==='true';
- let calcSources=[],calcOperators=[];if(type==='previous_total'){const src=$('newPreviousTotalSource').value;if(!src){alert('বিগত মাসের সমষ্টির জন্য একটি সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}calcSources=[src];}
+ let calcSources=[],calcOperators=[];if(['previous_total','running_total'].includes(type)){const src=$('newPreviousTotalSource').value;if(!src){alert('বিগত মাসের সমষ্টির জন্য একটি সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}calcSources=[src];}
  if(type==='calculate'){fillCalcSourceSelects();const ids=Array.from({length:20},(_,i)=>'newCalc'+String.fromCharCode(65+i));calcSources=ids.map(id=>$(id).value).filter(Boolean);if(calcSources.length<2||new Set(calcSources).size!==calcSources.length){alert('কমপক্ষে দুটি এবং প্রতিটি আলাদা সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}for(let i=0;i<calcSources.length-1;i++)calcOperators.push($('newCalcOp'+(i+1)).value);}
  if(!name||!label){alert('ফিল্ড কোড ও প্রশ্ন/শিরোনাম লিখুন।');return;}
  if(!/^[a-z][a-z0-9_]*$/.test(name)){alert('ফিল্ড কোড ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হবে; শুধু a-z, 0-9 ও underscore ব্যবহার করুন।');return;}
  if(S.some(x=>x.name===name)){alert('এই ফিল্ড কোডটি আগে থেকেই আছে।');return;}
- const item={type,name,label,required};if(type==='calculate'){item.calculate_sources=calcSources;item.calculate_operators=calcOperators;item.required=false;}if(type==='previous_total'){item.previous_total_source=calcSources[0];item.required=false;}
+ const item={type,name,label,required};if(type==='calculate'){item.calculate_sources=calcSources;item.calculate_operators=calcOperators;item.required=false;}if(type==='previous_total'||type==='running_total'){item.previous_total_source=calcSources[0];item.required=false;}
  // Keep the new question outside any currently open trailing group.
  let at=S.length;
  while(at>0&&String(S[at-1].type||'').split(' ')[0]==='end_group')at--;
@@ -704,7 +704,7 @@ function printAggregateReport(){
 
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
-async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();}
+async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();updatePreviousMonthTotals();}
 async function viewReport(id){
  let r=await fetchReport(id);if(!r)return;currentPrint=r;
  let rows=[];
