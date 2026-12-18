@@ -70,6 +70,56 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
  body.printing-individual #printView .actions,body.printing-individual #printView .no-print{display:none!important}
  body.printing-individual #printView .print-section,body.printing-individual #printView table,body.printing-individual #printView tr,body.printing-individual #printView td,body.printing-individual #printView th{visibility:visible!important}
 }
+
+@media print{
+  /* The print view is nested inside #appArea; keep its ancestors printable. */
+  body.printing-individual #appArea,
+  body.printing-individual #appArea.hidden,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#printView{
+    display:block!important;
+    visibility:visible!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #appArea>.no-print,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#formPanel,
+  body.printing-individual #appArea>#listPanel,
+  body.printing-individual #appArea>#usersPanel,
+  body.printing-individual #appArea>#builderPanel{
+    display:none!important;
+  }
+  body.printing-individual main,
+  body.printing-individual #appArea{
+    position:static!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+  }
+  body.printing-individual #printView,
+  body.printing-individual #printView.hidden,
+  body.printing-individual #printView .print-sheet,
+  body.printing-individual #printView .print-sheet *{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    color:#000!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+  body.printing-individual #printView thead{display:table-header-group!important}
+  body.printing-individual #printView tbody{display:table-row-group!important}
+  body.printing-individual #printView tr{display:table-row!important;break-inside:avoid}
+  body.printing-individual #printView th,
+  body.printing-individual #printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+  body.printing-individual #printView .actions,
+  body.printing-individual #printView .no-print{display:none!important}
+}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
