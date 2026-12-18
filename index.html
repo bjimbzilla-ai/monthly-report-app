@@ -121,195 +121,73 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 @media print {
   @page {
     size: A4 portrait;
-    margin: 13mm;
+    margin: 7mm 8mm; /* আগে 13mm ছিল, জায়গা বাড়বে */
   }
 
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  html,
-  body {
-    background: #fff !important;
-    color: #000 !important;
-    width: 100% !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-  }
-
-  /* ১. এগ্রিগেট রিপোর্ট প্রিন্ট করার জন্য */
-  body.printing-aggregate * {
-    visibility: hidden !important;
-  }
-  body.printing-aggregate #aggregateReport,
-  body.printing-aggregate #aggregateReport * {
-    visibility: visible !important;
-  }
-  body.printing-aggregate #aggregateReport {
-    display: block !important;
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 100% !important;
-    border: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  body.printing-aggregate .aggregate-report table {
-    font-size: 10pt;
-  }
-  body.printing-aggregate .aggregate-report tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  /* ২. ইন্ডিভিজুয়াল রিপোর্ট প্রিন্ট করার জন্য */
-  body.printing-individual header,
-  body.printing-individual .tabs,
-  body.printing-individual .actions,
-  body.printing-individual .no-print,
-  body.printing-individual #formPanel,
-  body.printing-individual #listPanel,
-  body.printing-individual #usersPanel,
-  body.printing-individual #builderPanel {
-    display: none !important;
-  }
-
-  /* #printView-এর প্যারেন্ট কন্টেইনারগুলো দৃশ্যমান রাখা */
-  body.printing-individual main,
-  body.printing-individual #appArea,
-  body.printing-individual #appArea.hidden {
-    display: block !important;
-    visibility: visible !important;
-    position: static !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
-  }
-
-  body.printing-individual #printView,
-  body.printing-individual #printView.hidden,
-  body.printing-individual #printView.print-view {
-    display: block !important;
-    visibility: visible !important;
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    opacity: 1 !important;
-    clip: auto !important;
-    background: #fff !important;
-    color: #000 !important;
-  }
-
-  body.printing-individual #printView .print-sheet,
-  body.printing-individual #printView .print-sheet * {
-    visibility: visible !important;
-    opacity: 1 !important;
-    color: #000 !important;
-  }
-
-  body.printing-individual #printView .print-sheet {
-    display: block !important;
-    width: 100% !important;
-    background: #fff !important;
-  }
-
-  body.printing-individual #printView .print-section {
-    display: block !important;
-    break-inside: auto;
-  }
-
-  body.printing-individual .print-sheet h1 {
-    text-align: center;
-    font-size: 18pt;
-    margin: 0 0 4px;
-  }
-
-  body.printing-individual .print-sheet .subtitle {
-    text-align: center;
-    font-size: 11pt;
-    margin-bottom: 10px;
-  }
-
+  /* মেটা তথ্য: ২ কলামের বদলে ৩-৪ কলামে বা ফ্লেক্সে এক লাইনে আনুন */
   body.printing-individual .print-sheet .meta-grid {
     display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 14px;
-    border: 1px solid #555;
-    padding: 8px;
-    margin: 10px 0 14px;
-    font-size: 10pt;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important; /* প্রয়োজনে repeat(4, ...) */
+    gap: 2px 8px !important;
+    padding: 4px 6px !important;
+    margin: 5px 0 7px !important;
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
   }
 
+  /* হেডিং ও স্পেসিং কমানো */
+  body.printing-individual .print-sheet h1 {
+    font-size: 13.5pt !important;
+    margin: 0 0 2px !important;
+  }
+  body.printing-individual .print-sheet .subtitle {
+    font-size: 8.5pt !important;
+    margin-bottom: 4px !important;
+  }
   body.printing-individual .print-sheet h2 {
-    font-size: 13pt;
-    background: #e9edf3;
-    padding: 5px 7px;
-    margin: 13px 0 5px;
-    break-after: avoid;
-    page-break-after: avoid;
+    font-size: 9.5pt !important;
+    padding: 2px 5px !important;
+    margin: 6px 0 3px !important;
   }
-
   body.printing-individual .print-sheet h3 {
-    font-size: 11pt;
-    margin: 9px 0 4px;
-    padding: 0;
-    border: 0;
-    color: #111;
-    break-after: avoid;
-    page-break-after: avoid;
+    font-size: 8.5pt !important;
+    margin: 4px 0 2px !important;
   }
 
+  /* টেবিলের সেল কম্প্যাক্ট করা */
   body.printing-individual .print-sheet table {
-    display: table !important;
-    width: 100% !important;
-    border-collapse: collapse !important;
-    margin: 4px 0 9px;
+    margin: 2px 0 5px !important;
+    table-layout: fixed !important; /* কলামের প্রস্থ নিয়ন্ত্রণে রাখতে */
   }
-
-  body.printing-individual .print-sheet thead {
-    display: table-header-group !important;
-  }
-
-  body.printing-individual .print-sheet tbody {
-    display: table-row-group !important;
-  }
-
-  body.printing-individual .print-sheet tr {
-    display: table-row !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
   body.printing-individual .print-sheet th,
   body.printing-individual .print-sheet td {
-    display: table-cell !important;
-    border: 1px solid #555 !important;
-    padding: 4px 6px !important;
-    font-size: 9.5pt;
-    vertical-align: middle;
+    padding: 2px 4px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.2 !important;
+    word-break: break-word;
   }
 
-  body.printing-individual .print-sheet th {
-    background: #edf0f4;
-    text-align: center;
+  /* সংখ্যা, তারিখ, কোড বা ছোট লেবেল যেন ২ লাইনে না ভাঙে */
+  body.printing-individual .print-sheet .nowrap,
+  body.printing-individual .print-sheet td.num,
+  body.printing-individual .print-sheet th.num {
+    white-space: nowrap !important;
   }
 
+  /* এগ্রিগেট রিপোর্টেও একই কম্প্যাক্ট ভাব */
+  body.printing-aggregate .aggregate-report table {
+    font-size: 7.8pt !important;
+    line-height: 1.2 !important;
+  }
+  body.printing-aggregate .aggregate-report th,
+  body.printing-aggregate .aggregate-report td {
+    padding: 2px 4px !important;
+  }
+
+  /* সিগনেচার ব্লকের বাড়তি গ্যাপ কমানো */
   body.printing-individual .print-sheet .signature {
-    display: flex !important;
-    justify-content: space-between;
-    margin-top: 34px;
-    font-size: 10pt;
+    margin-top: 14px !important;
+    font-size: 8.5pt !important;
   }
 }
 </style></head><body>
