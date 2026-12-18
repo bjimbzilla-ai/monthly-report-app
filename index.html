@@ -35,30 +35,12 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 .aggregate-report th,.aggregate-report td{border:1px solid #cbd5e1;padding:7px;text-align:left}
 .aggregate-report th{background:#f1f5f9}
 @media print{
- body.printing-aggregate *{visibility:hidden!important}
- body.printing-aggregate #aggregateReport,body.printing-aggregate #aggregateReport *{visibility:visible!important}
- body.printing-aggregate #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
- body.printing-aggregate .aggregate-report table{font-size:10pt}
- body.printing-aggregate .aggregate-report tr{break-inside:avoid}
- body.printing-individual header,body.printing-individual .tabs,body.printing-individual .actions,body.printing-individual .no-print,body.printing-individual #formPanel,body.printing-individual #listPanel{display:none!important}
- body.printing-individual #printView{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;}
- body.printing-individual #printView *{visibility:visible!important;color:#000;}
- body.printing-individual .print-sheet{display:block!important;visibility:visible!important;width:100%!important;background:#fff!important;color:#000!important;}
- body.printing-individual .print-section{display:block!important;visibility:visible!important;break-inside:auto;}
- body.printing-individual .print-sheet table{display:table!important;visibility:visible!important;}
- body.printing-individual .print-sheet thead{display:table-header-group!important;}
- body.printing-individual .print-sheet tbody{display:table-row-group!important;}
- body.printing-individual .print-sheet h1{text-align:center;font-size:18pt;margin:0 0 4px}
- body.printing-individual .print-sheet .subtitle{text-align:center;font-size:11pt;margin-bottom:10px}
- body.printing-individual .print-sheet .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
- body.printing-individual .print-sheet h2{font-size:13pt;background:#e9edf3;padding:5px 7px;margin:13px 0 5px;break-after:avoid}
- body.printing-individual .print-sheet h3{font-size:11pt;margin:9px 0 4px;padding:0;border:0;color:#111;break-after:avoid}
- body.printing-individual .print-sheet table{width:100%;border-collapse:collapse;margin:4px 0 9px;}
- body.printing-individual .print-sheet th,body.printing-individual .print-sheet td{border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle}
- body.printing-individual .print-sheet th{background:#edf0f4;text-align:center}
- body.printing-individual .print-sheet tr{break-inside:avoid}
- body.printing-individual .print-sheet .signature{display:flex;justify-content:space-between;margin-top:34px;font-size:10pt}
- @page{size:A4 portrait;margin:13mm}
+ body *{visibility:hidden!important}
+ #aggregateReport,#aggregateReport *{visibility:visible!important}
+ #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+ .aggregate-report table{font-size:10pt}
+ .aggregate-report tr{break-inside:avoid}
+ @page{size:A4 portrait;margin:14mm}
 }
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
@@ -592,7 +574,7 @@ function restoreFormDefaults(){
  builderSelectedName='';renderBuilderList();renderForm();applyProfileScope();$('builderMsg').textContent='মূল Excel ফরমে ফিরেছে। স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 
-function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList()}
+function showTab(tab){$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList()}
 function reportLabel(n,v){let it=S.find(x=>x.name===n);if(!it||!v)return v;let list=(it.type.split(' ')[1]||'').trim();return labelFor(list,v)}
 function reportAreaKey(d){return JSON.stringify([d.upozila||'',d.union||'',d.word||'',d.unit||'']);}
 function reportAreaLabel(d){return [labelFor('upozila_list',d.upozila),labelFor('union_list',d.union),labelFor('ward_list',d.word),labelFor('village_list',d.unit)].filter(Boolean).join(' › ')||'এলাকা উল্লেখ নেই';}
@@ -716,7 +698,6 @@ async function generateAggregateReport(){
  $('aggStatus').textContent=`${selected.length}টি ইউনিট রিপোর্ট থেকে হিসাব সম্পন্ন হয়েছে।`;
 }
 function printAggregateReport(){
- document.body.classList.remove("printing-individual");document.body.classList.add("printing-aggregate");
  if($('aggregateReport').classList.contains('hidden')){alert('প্রথমে “রিপোর্ট দেখুন” চাপুন।');return;}
  window.print();
 }
@@ -724,44 +705,16 @@ function printAggregateReport(){
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
 async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();updatePreviousMonthTotals();}
-function printValueForItem(it,data){
- const v=data[it.name];if(v===undefined||v===null||v==='')return '';
- if(it.type==='note')return '';
- return reportLabel(it.name,v);
-}
-function buildPrintSections(data){
- const sections=[];let current={title:'সাংগঠনিক তথ্য',rows:[]};sections.push(current);let groupStack=[];
- const ignored=new Set(['today','report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month','report_year']);
- const valueTypes=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total']);
- const addRow=(it)=>{const val=printValueForItem(it,data);if(val!==''&&val!==undefined)current.rows.push([clean(it.label)||it.name,String(val)]);};
- S.forEach(it=>{
-  const t=String(it.type||'').split(' ')[0];
-  if(t==='begin_group'){
-   const sec={title:clean(it.label)||'অন্যান্য তথ্য',rows:[]};sections.push(sec);groupStack.push(current);current=sec;return;
-  }
-  if(t==='end_group'){current=groupStack.pop()||sections[0];return;}
-  if(t==='note'){
-   const label=clean(it.label);if(label&&data.report_level) {const sec={title:label,rows:[]};sections.push(sec);current=sec;}
-   return;
-  }
-  if(ignored.has(it.name)||!valueTypes.has(t)||it.name==='form_header')return;
-  addRow(it);
- });
- return sections.filter(x=>x.rows.length);
-}
 async function viewReport(id){
- let r=await fetchReport(id);if(!r)return;currentPrint=r;const d=r.data||{};
- const meta=[
-  ['সাংগঠনিক স্তর',reportLabel('report_level',d.report_level)],['সংগঠনের ধরণ',reportLabel('bibhag_name',d.bibhag_name)],
-  ['উপজেলা/পৌরসভা',reportLabel('upozila',d.upozila)],['ইউনিয়ন/পৌরসভা',reportLabel('union',d.union)],
-  ['ওয়ার্ড',reportLabel('word',d.word)],['ইউনিট/গ্রাম',reportLabel('unit',d.unit)],
-  ['দায়িত্বশীলের নাম',d.ameer_name||'—'],['রিপোর্টের মাস',reportLabel('report_month',d.report_month)],
-  ['সন',new Date(r.created_at).getFullYear()]
- ].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
- const sections=buildPrintSections(d);
- const htmlSections=sections.map((sec,i)=>`<section class="print-section"><h2>${escapeHtml(sec.title)}</h2><table><thead><tr><th style="width:7%">ক্র.</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${sec.rows.map((row,j)=>`<tr><td style="text-align:center">${(j+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`).join('');
- $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>জেলা/মহানগর সংগঠনের</h1><div class="subtitle">মাসিক সাংগঠনিক রিপোর্ট</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="window.print()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');showTab('list')">ফিরে যান</button></div>`;
- $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');$('printView').classList.remove('hidden');$('printView').style.display='block';document.body.classList.remove('printing-aggregate');document.body.classList.add('printing-individual');
+ let r=await fetchReport(id);if(!r)return;currentPrint=r;
+ let rows=[];
+ const info=['report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month'];
+ info.forEach(k=>{if(r.data[k])rows.push([clean(S.find(x=>x.name===k)?.label||k),reportLabel(k,r.data[k])])});
+ let details=[];
+ S.forEach(it=>{let t=it.type.split(' ')[0];if(['integer','decimal','text','date','time','select_one','select_multiple'].includes(t)&&r.data[it.name]!==undefined&&r.data[it.name]!==''&&!info.includes(it.name)){
+ let v=reportLabel(it.name,r.data[it.name]);details.push([clean(it.label),v]);}});
+ $('printView').innerHTML=`<div><h1>মাসিক সাংগঠনিক রিপোর্ট</h1><div class="meta">${rows.map(x=>`<b>${x[0]}:</b> ${x[1]}`).join(' &nbsp; | &nbsp; ')}</div><table><thead><tr><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr></thead><tbody>${details.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</tbody></table><p style="margin-top:22px">দায়িত্বশীলের মন্তব্য: ${r.data.ameer_comments||'—'}</p><p style="margin-top:35px">প্রস্তুতকারীর স্বাক্ষর: ____________________ &nbsp;&nbsp; যাচাইকারীর স্বাক্ষর: ____________________</p></div><div class="actions no-print"><button class="primary" onclick="window.print()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="showTab('list')">ফিরে যান</button></div>`;
+ $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');$('printView').classList.remove('hidden');
 }
 let editingUserId=null;
 function fillSelect(id,items,placeholder='-- নির্বাচন করুন --') { const el=$(id);el.innerHTML='';el.add(new Option(placeholder,''));(items||[]).forEach(o=>el.add(new Option(o.label,o.name))); }
