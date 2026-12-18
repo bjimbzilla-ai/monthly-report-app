@@ -104,8 +104,18 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
   <div class="field"><label>ফিল্ড কোড *</label><input id="newFieldName" placeholder="যেমন: new_question"></div>
   <div class="field"><label>প্রশ্ন/শিরোনাম *</label><input id="newFieldLabel" placeholder="নতুন প্রশ্নের নাম লিখুন"></div>
   <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType" onchange="toggleNewCalculatedFields()"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option><option value="calculate">স্বয়ংক্রিয় যোগফল (calculated)</option></select></div>
-  <div class="field hidden" id="calcSourceFields"><label>প্রথম সংখ্যার ফিল্ড</label><select id="newCalcA"></select></div>
-  <div class="field hidden" id="calcSourceFieldsB"><label>দ্বিতীয় সংখ্যার ফিল্ড</label><select id="newCalcB"></select></div>
+  <div class="field hidden" id="calcSourceFields" style="grid-column:1/-1"><label>হিসাবের ফিল্ড ও অপারেশন (সর্বোচ্চ ৫টি ফিল্ড)</label>
+   <div class="grid"><div class="field"><label>ফিল্ড ১</label><select id="newCalcA"></select></div>
+   <div class="field"><label>অপারেশন ১</label><select id="newCalcOp1"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+   <div class="field"><label>ফিল্ড ২</label><select id="newCalcB"></select></div>
+   <div class="field"><label>অপারেশন ২ (ঐচ্ছিক)</label><select id="newCalcOp2"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+   <div class="field"><label>ফিল্ড ৩ (ঐচ্ছিক)</label><select id="newCalcC"></select></div>
+   <div class="field"><label>অপারেশন ৩ (ঐচ্ছিক)</label><select id="newCalcOp3"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+   <div class="field"><label>ফিল্ড ৪ (ঐচ্ছিক)</label><select id="newCalcD"></select></div>
+   <div class="field"><label>অপারেশন ৪ (ঐচ্ছিক)</label><select id="newCalcOp4"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (−)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option><option value="percent">শতকরা (%)</option></select></div>
+   <div class="field"><label>ফিল্ড ৫ (ঐচ্ছিক)</label><select id="newCalcE"></select></div></div>
+   <small>ফাঁকা ফিল্ড বাদ যাবে। % অর্থ: আগের মান ÷ পরের মান × ১০০। হিসাবের নিয়মে গুণ/ভাগ আগে, যোগ/বিয়োগ পরে হবে।</small>
+  </div>
   <div class="field"><label>আবশ্যিকতা</label><select id="newFieldRequired"><option value="false">ঐচ্ছিক</option><option value="true">আবশ্যিক</option></select></div>
  </div>
  <div class="actions"><button type="button" onclick="addBuilderField()">+ নতুন আইটেম যোগ করুন</button></div>
@@ -186,7 +196,7 @@ function optionsFor(item){
 function fieldHTML(item){
  let n=item.name,lab=clean(item.label)||n,req=item.required?'required':'',t=item.type.split(' ')[0],input='';
  if(t==='note')return `<div class="note">${clean(item.label)}</div>`;
- if(t==='calculate')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় যোগফল"><small>এই মান নির্বাচিত দুটি ফিল্ডের যোগফল থেকে স্বয়ংক্রিয়ভাবে আসবে।</small></div>`;
+ if(t==='calculate')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় হিসাব"><small>নির্বাচিত সংখ্যার ফিল্ড ও অপারেশন অনুযায়ী ফলাফল আসবে।</small></div>`;
  if(t==='select_one'||t==='select_multiple'){
    let opts=optionsFor(item);input=`<select name="${n}" ${req}><option value="">-- নির্বাচন করুন --</option>${opts.map(o=>`<option value="${o.name}">${o.label}</option>`).join('')}</select>`;
  }else if(t==='today'||t==='text'||t==='integer'||t==='decimal'||t==='date'||t==='time'){
@@ -246,20 +256,26 @@ function applyRelevance(){
 function recalculateFields(){
  S.filter(it=>it.type==='calculate').forEach(it=>{
   const out=document.querySelector(`#formFields [name="${it.name}"]`);if(!out)return;
-  const a=document.querySelector(`#formFields [name="${it.calculate_from_a}"]`),b=document.querySelector(`#formFields [name="${it.calculate_from_b}"]`);
-  if(!a||!b){out.value='';return;}
-  const av=String(a.value??'').trim(),bv=String(b.value??'').trim();
-  out.value=(av===''&&bv==='')?'':(Number(av||0)+Number(bv||0));
+  const sources=Array.isArray(it.calculate_sources)?it.calculate_sources:[it.calculate_from_a,it.calculate_from_b].filter(Boolean);
+  const ops=Array.isArray(it.calculate_operators)?it.calculate_operators:[];
+  const vals=sources.map(k=>{const el=document.querySelector(`#formFields [name="${k}"]`);return el?String(el.value??'').trim():'';});
+  if(!vals.length||vals.every(v=>v==='')){out.value='';return;}
+  if(vals.some(v=>v==='')){out.value='';return;}
+  const nums=vals.map(Number);if(nums.some(v=>!Number.isFinite(v))){out.value='';return;}
+  const tokens=[nums[0]];for(let i=0;i<ops.length&&i<nums.length-1;i++)tokens.push(ops[i],nums[i+1]);
+  const precedence=op=>['*','/','percent'].includes(op)?2:1, values=[], operators=[];
+  const apply=()=>{const op=operators.pop(),b=values.pop(),a=values.pop();let r;
+   if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(op==='*')r=a*b;else if(op==='/')r=b===0?NaN:a/b;else if(op==='percent')r=b===0?NaN:(a/b)*100;values.push(r);};
+  for(let i=0;i<tokens.length;i++){const t=tokens[i];if(typeof t==='number')values.push(t);else{while(operators.length&&precedence(operators.at(-1))>=precedence(t))apply();operators.push(t);}}
+  while(operators.length)apply();const result=values[0];out.value=Number.isFinite(result)?String(Number(result.toFixed(6))):'';
  });
 }
 function numericSourceFields(){return S.filter(it=>['integer','decimal'].includes(String(it.type||'').split(' ')[0])&&it.name);}
 function fillCalcSourceSelects(){
- const fields=numericSourceFields();
- ['newCalcA','newCalcB'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML='<option value="">-- ফিল্ড নির্বাচন --</option>'+fields.map(it=>`<option value="${escapeHtml(it.name)}">${escapeHtml(clean(it.label)||it.name)} (${escapeHtml(it.name)})</option>`).join('');if(fields.some(it=>it.name===old))el.value=old;});
+ const fields=numericSourceFields(),ids=['newCalcA','newCalcB','newCalcC','newCalcD','newCalcE'];
+ ids.forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">-- ফিল্ড নির্বাচন --</option>'+fields.map(it=>`<option value="${escapeHtml(it.name)}">${escapeHtml(clean(it.label)||it.name)} (${escapeHtml(it.name)})</option>`).join('');if(fields.some(it=>it.name===old))el.value=old;});
 }
-function toggleNewCalculatedFields(){
- const on=$('newFieldType').value==='calculate';$('calcSourceFields').classList.toggle('hidden',!on);$('calcSourceFieldsB').classList.toggle('hidden',!on);if(on)fillCalcSourceSelects();
-}
+function toggleNewCalculatedFields(){const on=$('newFieldType').value==='calculate';$('calcSourceFields').classList.toggle('hidden',!on);if(on)fillCalcSourceSelects();}
 function getReportData(){
  let data={};document.querySelectorAll('#formFields [name]').forEach(el=>{if(!el.closest('.hidden'))data[el.name]=el.value});return data;
 }
@@ -281,11 +297,11 @@ function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
  const name=$('newFieldName').value.trim(),label=$('newFieldLabel').value.trim();
  const type=$('newFieldType').value,required=$('newFieldRequired').value==='true';
- let calcA='',calcB='';if(type==='calculate'){fillCalcSourceSelects();calcA=$('newCalcA').value;calcB=$('newCalcB').value;if(!calcA||!calcB||calcA===calcB){alert('যোগফলের জন্য দুটি ভিন্ন সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}}
+ let calcSources=[],calcOperators=[];if(type==='calculate'){fillCalcSourceSelects();const ids=['newCalcA','newCalcB','newCalcC','newCalcD','newCalcE'];calcSources=ids.map(id=>$(id).value).filter(Boolean);if(calcSources.length<2||new Set(calcSources).size!==calcSources.length){alert('কমপক্ষে দুটি এবং প্রতিটি আলাদা সংখ্যাভিত্তিক ফিল্ড নির্বাচন করুন।');return;}const opIds=['newCalcOp1','newCalcOp2','newCalcOp3','newCalcOp4'];for(let i=0;i<calcSources.length-1;i++)calcOperators.push($(opIds[i]).value);}
  if(!name||!label){alert('ফিল্ড কোড ও প্রশ্ন/শিরোনাম লিখুন।');return;}
  if(!/^[a-z][a-z0-9_]*$/.test(name)){alert('ফিল্ড কোড ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হবে; শুধু a-z, 0-9 ও underscore ব্যবহার করুন।');return;}
  if(S.some(x=>x.name===name)){alert('এই ফিল্ড কোডটি আগে থেকেই আছে।');return;}
- const item={type,name,label,required};if(type==='calculate'){item.calculate_from_a=calcA;item.calculate_from_b=calcB;item.required=false;}
+ const item={type,name,label,required};if(type==='calculate'){item.calculate_sources=calcSources;item.calculate_operators=calcOperators;item.required=false;}
  // Keep the new question outside any currently open trailing group.
  let at=S.length;
  while(at>0&&String(S[at-1].type||'').split(' ')[0]==='end_group')at--;
