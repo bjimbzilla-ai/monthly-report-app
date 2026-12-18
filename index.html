@@ -60,6 +60,16 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
  body.printing-individual .print-sheet .signature{display:flex;justify-content:space-between;margin-top:34px;font-size:10pt}
  @page{size:A4 portrait;margin:13mm}
 }
+
+@media print{
+ body.printing-individual{background:#fff!important;color:#000!important}
+ body.printing-individual>header,body.printing-individual>main>.tabs,body.printing-individual>main>#formPanel,body.printing-individual>main>#listPanel,body.printing-individual>main>#usersPanel,body.printing-individual>main>#builderPanel{display:none!important}
+ body.printing-individual>main{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.printing-individual>main>#printView,body.printing-individual #printView.print-view{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;opacity:1!important;clip:auto!important;background:#fff!important;color:#000!important}
+ body.printing-individual #printView .print-sheet,body.printing-individual #printView .print-sheet *{visibility:visible!important;opacity:1!important;color:#000!important}
+ body.printing-individual #printView .actions,body.printing-individual #printView .no-print{display:none!important}
+ body.printing-individual #printView .print-section,body.printing-individual #printView table,body.printing-individual #printView tr,body.printing-individual #printView td,body.printing-individual #printView th{visibility:visible!important}
+}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
