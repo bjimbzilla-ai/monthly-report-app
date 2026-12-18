@@ -18,91 +18,7 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 .hidden{display:none!important}.builder-choice{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:7px 0}.builder-choice input{min-width:0}.builder-choice button{padding:7px 10px}@media(max-width:650px){.builder-choice{grid-template-columns:1fr}}.report{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:white}.report h3{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.report-table{width:100%;border-collapse:collapse;margin-top:10px}.report-table td,.report-table th{border:1px solid #cbd5e1;padding:6px;text-align:left;font-size:13px}.report-table th{background:#f1f5f9}
 @media(max-width:650px){.grid{grid-template-columns:1fr}header h1{font-size:20px}.panel,.section{padding:13px}}
 @page{size:A4;margin:14mm}
- {
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  html, body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    width: 100% !important;
-    height: auto !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  header, .tabs, .actions, .no-print, #formPanel, #listPanel {
-    display: none !important;
-  }
-
-  main {
-    display: block !important;
-    position: static !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    width: 100% !important;
-    overflow: visible !important;
-  }
-
-  .print-view,
-  .print-view * {
-    visibility: visible !important;
-  }
-
-  .print-view {
-    display: block !important;
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-
-  .print-view h1 {
-    text-align: center;
-    font-size: 19px;
-    margin: 0 0 8px;
-  }
-
-  .print-view h2 {
-    font-size: 15px;
-    margin: 14px 0 6px;
-    page-break-after: avoid;
-    break-after: avoid;
-  }
-
-  .print-view .meta {
-    line-height: 1.8;
-    margin: 10px 0;
-  }
-
-  .print-view table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    table-layout: auto;
-  }
-
-  .print-view thead {
-    display: table-header-group;
-  }
-
-  .print-view tr {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  .print-view td,
-  .print-view th {
-    border: 1px solid #777 !important;
-    padding: 5px;
-    font-size: 11px;
-    color: #000 !important;
-    background: transparent !important;
-  }
-}
+@media print{body{background:white;color:black}header,.tabs,.actions,.no-print,#formPanel,#listPanel{display:none!important}main{margin:0;padding:0;max-width:none}.print-view{display:block!important}.print-view h1{text-align:center;font-size:19px}.print-view table{width:100%;border-collapse:collapse}.print-view td,.print-view th{border:1px solid #777;padding:5px;font-size:11px}.print-view h2{font-size:15px;margin-top:14px}.print-view .meta{line-height:1.8;margin:10px 0}}
 
 .builder-order{margin:14px 0;padding:12px;border:1px dashed #9bb5df;border-radius:10px;background:#f8fbff}
 .builder-order-list{display:grid;gap:7px;margin-top:10px}
@@ -118,78 +34,121 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 .aggregate-report table{width:100%;border-collapse:collapse;margin-top:12px}
 .aggregate-report th,.aggregate-report td{border:1px solid #cbd5e1;padding:7px;text-align:left}
 .aggregate-report th{background:#f1f5f9}
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 7mm 8mm; /* আগে 13mm ছিল, জায়গা বাড়বে */
-  }
-
-  /* মেটা তথ্য: ২ কলামের বদলে ৩-৪ কলামে বা ফ্লেক্সে এক লাইনে আনুন */
-  body.printing-individual .print-sheet .meta-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important; /* প্রয়োজনে repeat(4, ...) */
-    gap: 2px 8px !important;
-    padding: 4px 6px !important;
-    margin: 5px 0 7px !important;
-    font-size: 8pt !important;
-    line-height: 1.25 !important;
-  }
-
-  /* হেডিং ও স্পেসিং কমানো */
-  body.printing-individual .print-sheet h1 {
-    font-size: 13.5pt !important;
-    margin: 0 0 2px !important;
-  }
-  body.printing-individual .print-sheet .subtitle {
-    font-size: 8.5pt !important;
-    margin-bottom: 4px !important;
-  }
-  body.printing-individual .print-sheet h2 {
-    font-size: 9.5pt !important;
-    padding: 2px 5px !important;
-    margin: 6px 0 3px !important;
-  }
-  body.printing-individual .print-sheet h3 {
-    font-size: 8.5pt !important;
-    margin: 4px 0 2px !important;
-  }
-
-  /* টেবিলের সেল কম্প্যাক্ট করা */
-  body.printing-individual .print-sheet table {
-    margin: 2px 0 5px !important;
-    table-layout: fixed !important; /* কলামের প্রস্থ নিয়ন্ত্রণে রাখতে */
-  }
-  body.printing-individual .print-sheet th,
-  body.printing-individual .print-sheet td {
-    padding: 2px 4px !important;
-    font-size: 7.8pt !important;
-    line-height: 1.2 !important;
-    word-break: break-word;
-  }
-
-  /* সংখ্যা, তারিখ, কোড বা ছোট লেবেল যেন ২ লাইনে না ভাঙে */
-  body.printing-individual .print-sheet .nowrap,
-  body.printing-individual .print-sheet td.num,
-  body.printing-individual .print-sheet th.num {
-    white-space: nowrap !important;
-  }
-
-  /* এগ্রিগেট রিপোর্টেও একই কম্প্যাক্ট ভাব */
-  body.printing-aggregate .aggregate-report table {
-    font-size: 7.8pt !important;
-    line-height: 1.2 !important;
-  }
-  body.printing-aggregate .aggregate-report th,
-  body.printing-aggregate .aggregate-report td {
-    padding: 2px 4px !important;
-  }
-
-  /* সিগনেচার ব্লকের বাড়তি গ্যাপ কমানো */
-  body.printing-individual .print-sheet .signature {
-    margin-top: 14px !important;
-    font-size: 8.5pt !important;
-  }
+@media print{
+ body.printing-aggregate *{visibility:hidden!important}
+ body.printing-aggregate #aggregateReport,body.printing-aggregate #aggregateReport *{visibility:visible!important}
+ body.printing-aggregate #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+ body.printing-aggregate .aggregate-report table{font-size:10pt}
+ body.printing-aggregate .aggregate-report tr{break-inside:avoid}
+ body.printing-individual header,body.printing-individual .tabs,body.printing-individual .actions,body.printing-individual .no-print,body.printing-individual #formPanel,body.printing-individual #listPanel{display:none!important}
+ body.printing-individual #printView{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;}
+ body.printing-individual #printView *{visibility:visible!important;color:#000;}
+ body.printing-individual .print-sheet{display:block!important;visibility:visible!important;width:100%!important;background:#fff!important;color:#000!important;}
+ body.printing-individual .print-section{display:block!important;visibility:visible!important;break-inside:auto;}
+ body.printing-individual .print-sheet table{display:table!important;visibility:visible!important;}
+ body.printing-individual .print-sheet thead{display:table-header-group!important;}
+ body.printing-individual .print-sheet tbody{display:table-row-group!important;}
+ body.printing-individual .print-sheet h1{text-align:center;font-size:18pt;margin:0 0 4px}
+ body.printing-individual .print-sheet .subtitle{text-align:center;font-size:11pt;margin-bottom:10px}
+ body.printing-individual .print-sheet .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
+ body.printing-individual .print-sheet h2{font-size:13pt;background:#e9edf3;padding:5px 7px;margin:13px 0 5px;break-after:avoid}
+ body.printing-individual .print-sheet h3{font-size:11pt;margin:9px 0 4px;padding:0;border:0;color:#111;break-after:avoid}
+ body.printing-individual .print-sheet table{width:100%;border-collapse:collapse;margin:4px 0 9px;}
+ body.printing-individual .print-sheet th,body.printing-individual .print-sheet td{border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle}
+ body.printing-individual .print-sheet th{background:#edf0f4;text-align:center}
+ body.printing-individual .print-sheet tr{break-inside:avoid}
+ body.printing-individual .print-sheet .signature{display:flex;justify-content:space-between;margin-top:34px;font-size:10pt}
+ @page{size:A4 portrait;margin:13mm}
 }
+
+@media print{
+ body.printing-individual{background:#fff!important;color:#000!important}
+ body.printing-individual>header,body.printing-individual>main>.tabs,body.printing-individual>main>#formPanel,body.printing-individual>main>#listPanel,body.printing-individual>main>#usersPanel,body.printing-individual>main>#builderPanel{display:none!important}
+ body.printing-individual>main{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.printing-individual>main>#printView,body.printing-individual #printView.print-view{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;opacity:1!important;clip:auto!important;background:#fff!important;color:#000!important}
+ body.printing-individual #printView .print-sheet,body.printing-individual #printView .print-sheet *{visibility:visible!important;opacity:1!important;color:#000!important}
+ body.printing-individual #printView .actions,body.printing-individual #printView .no-print{display:none!important}
+ body.printing-individual #printView .print-section,body.printing-individual #printView table,body.printing-individual #printView tr,body.printing-individual #printView td,body.printing-individual #printView th{visibility:visible!important}
+}
+
+@media print{
+  /* The print view is nested inside #appArea; keep its ancestors printable. */
+  body.printing-individual #appArea,
+  body.printing-individual #appArea.hidden,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#printView{
+    display:block!important;
+    visibility:visible!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #appArea>.no-print,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#formPanel,
+  body.printing-individual #appArea>#listPanel,
+  body.printing-individual #appArea>#usersPanel,
+  body.printing-individual #appArea>#builderPanel{
+    display:none!important;
+  }
+  body.printing-individual main,
+  body.printing-individual #appArea{
+    position:static!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+  }
+  body.printing-individual #printView,
+  body.printing-individual #printView.hidden,
+  body.printing-individual #printView .print-sheet,
+  body.printing-individual #printView .print-sheet *{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    color:#000!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+  body.printing-individual #printView thead{display:table-header-group!important}
+  body.printing-individual #printView tbody{display:table-row-group!important}
+  body.printing-individual #printView tr{display:table-row!important;break-inside:avoid}
+  body.printing-individual #printView th,
+  body.printing-individual #printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+  body.printing-individual #printView .actions,
+  body.printing-individual #printView .no-print{display:none!important}
+}
+
+@media print{
+ body.printing-individual>*{visibility:hidden!important}
+ body.printing-individual>#printView,
+ body.printing-individual>#printView *{visibility:visible!important}
+ body.printing-individual>header,
+ body.printing-individual>main{display:none!important}
+ body.printing-individual>#printView{
+  display:block!important;position:static!important;visibility:visible!important;
+  width:100%!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;margin:0!important;padding:0!important;
+  background:#fff!important;color:#000!important;opacity:1!important;
+ }
+ body.printing-individual>#printView .print-sheet{display:block!important;width:100%!important}
+ body.printing-individual>#printView .actions{display:none!important}
+ body.printing-individual>#printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+ body.printing-individual>#printView thead{display:table-header-group!important}
+ body.printing-individual>#printView tbody{display:table-row-group!important}
+ body.printing-individual>#printView tr{display:table-row!important;break-inside:avoid}
+ body.printing-individual>#printView th,
+ body.printing-individual>#printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+}
+
+.print-layout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.print-dropzone{border:2px dashed #9db2c8;border-radius:12px;padding:12px;min-height:150px;background:#f8fbff}
+.print-dropzone h3{margin:0 0 4px;font-size:16px}.print-dropzone.drag-over{background:#e8f3ff;border-color:#1764d8}
+.print-zone-item{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;background:white;border:1px solid #d4deea;border-radius:8px;cursor:grab}
+.print-zone-item.dragging{opacity:.45}.print-zone-item input{width:auto}.print-zone-item .handle{color:#1764d8;font-size:18px;cursor:grab}
+@media(max-width:700px){.print-layout-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
