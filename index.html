@@ -883,53 +883,76 @@ function buildPrintSections(data){
 }
 
 function printReportStandalone(){
- const pv=document.getElementById('printView');
- const sheetNode=pv?.querySelector('.print-sheet');
- if(!sheetNode){alert('রিপোর্টের তথ্য তৈরি হয়নি। আগে “দেখুন” চাপুন।');return;}
- const sheet=sheetNode.outerHTML;
+ const r=currentPrint;
+ if(!r || !r.data){alert('রিপোর্টের ডেটা পাওয়া যায়নি। রিপোর্টটি আবার খুলুন।');return;}
+ const d=r.data||{};
+ /* Rebuild the printable report from the fetched Supabase row.
+    Do not depend on the hidden/moved #printView DOM node. */
+ const meta=[
+  ['সাংগঠনিক স্তর',reportLabel('report_level',d.report_level)],
+  ['সংগঠনের ধরণ',reportLabel('bibhag_name',d.bibhag_name)],
+  ['উপজেলা/পৌরসভা',reportLabel('upozila',d.upozila)],
+  ['ইউনিয়ন/পৌরসভা',reportLabel('union',d.union)],
+  ['ওয়ার্ড',reportLabel('word',d.word)],
+  ['ইউনিট/গ্রাম',reportLabel('unit',d.unit)],
+  ['দায়িত্বশীলের নাম',d.ameer_name||'—'],
+  ['রিপোর্টের মাস',reportLabel('report_month',d.report_month)],
+  ['সন',r.created_at?new Date(r.created_at).getFullYear():'—']
+ ].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
+ const sections=buildPrintSections(d);
+ const layout=PRINT_LAYOUT[d.report_level]||{};
+ const placement=new Map();
+ for(const zone of ['header','main','side','footer']){
+  for(const name of (layout[zone]||[])){
+   const item=S.find(it=>it.name===name);
+   placement.set(clean(item?.label)||name,zone);
+  }
+ }
+ const rows=sections.flatMap(sec=>sec.rows);
+ const zoneTitles={header:'রিপোর্টের শিরোনাম ও পরিচিতি',main:'মূল রিপোর্ট',side:'অতিরিক্ত তথ্য',footer:'মন্তব্য ও সমাপনী তথ্য'};
+ const sectionsHtml=['header','main','side','footer'].map(zone=>{
+  const picked=rows.filter(row=>(placement.get(row[0])||'main')===zone);
+  if(!picked.length)return '';
+  return `<section class="print-section"><h2>${zoneTitles[zone]}</h2><table><thead><tr><th style="width:7%">ক্রম</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${picked.map((row,i)=>`<tr><td>${(i+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`;
+ }).join('');
+ const sheet=`<article class="print-sheet">
+  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <h1>জেলা/মহানগর সংগঠনের</h1><div class="subtitle">মাসিক সাংগঠনিক রিপোর্ট</div>
+  <div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>
+  ${sectionsHtml || '<p class="empty-report">এই রিপোর্টে প্রিন্ট করার মতো কোনো নির্বাচিত ফিল্ড পাওয়া যায়নি। Admin → প্রিন্ট সেটিংস থেকে ফিল্ড নির্বাচন করুন।</p>'}
+  <h2>মন্তব্য ও স্বাক্ষর</h2>
+  <p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p>
+  <div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div>
+ </article>`;
  const w=window.open('','_blank','width=1000,height=800');
  if(!w){alert('প্রিন্ট উইন্ডো খুলতে পারেনি। ব্রাউজারের Pop-up অনুমতি দিন।');return;}
- const printDoc=`<!doctype html>
- <html lang="bn"><head><meta charset="utf-8">
- <meta name="viewport" content="width=device-width,initial-scale=1">
- <title>মাসিক সাংগঠনিক রিপোর্ট</title>
+ const doc=`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মাসিক সাংগঠনিক রিপোর্ট</title>
  <style>
  @page{size:A4 portrait;margin:12mm}
- html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
- body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:11pt;line-height:1.45}
- #print-root{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;overflow:visible!important}
- #print-root *{visibility:visible!important;opacity:1!important;color:#111}
- .print-sheet{display:block!important;visibility:visible!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff!important;color:#111!important}
+ body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:11pt;line-height:1.45;padding:0}
+ .print-sheet{display:block!important;visibility:visible!important;width:100%!important;color:#111!important;background:#fff!important}
+ .bismillah{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:5px}
  h1{text-align:center;font-size:18pt;margin:4px 0}
  .subtitle{text-align:center;font-size:12pt;margin-bottom:12px}
  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
  .print-section{display:block!important;margin:10px 0}
  h2{font-size:13pt;background:#edf0f4;padding:5px 7px;margin:12px 0 5px;break-after:avoid}
- h3{font-size:11pt;margin:8px 0 4px;break-after:avoid}
- table{display:table!important;width:100%!important;border-collapse:collapse!important;margin:4px 0 9px;table-layout:fixed}
+ table{display:table!important;width:100%!important;border-collapse:collapse!important;table-layout:fixed;margin:4px 0 9px}
  thead{display:table-header-group!important}tbody{display:table-row-group!important}
  tr{display:table-row!important;break-inside:avoid;page-break-inside:avoid}
  th,td{display:table-cell!important;border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle;overflow-wrap:anywhere}
  th{background:#edf0f4;text-align:center}
  .signature{display:flex;justify-content:space-between;gap:12px;margin-top:38px;font-size:10pt}
- @media print{.no-print,.actions{display:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
- </style></head><body><main id="print-root">${sheet}</main>
- <script>
- (function(){
-   function doPrint(){
-     var root=document.getElementById('print-root');
-     if(!root || !root.innerText.trim()){
-       document.body.innerHTML='<p style="font:16px sans-serif;padding:20px">রিপোর্টের তথ্য পাওয়া যায়নি। মূল অ্যাপে ফিরে রিপোর্টটি আবার খুলুন।</p>';
-       return;
-     }
-     window.focus();window.print();
-   }
-   window.addEventListener('load',function(){setTimeout(doPrint,700);});
- })();
+ .empty-report{border:1px solid #b45309;background:#fffbeb;padding:10px}
+ @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style></head><body>${sheet}<script>
+ window.addEventListener('load',function(){
+   setTimeout(function(){window.focus();window.print();},500);
+ });
  <\/script></body></html>`;
- w.document.open();
- w.document.write(printDoc);
- w.document.close();
+ w.document.open();w.document.write(doc);w.document.close();
 }
 async function viewReport(id){
  let r=await fetchReport(id);if(!r)return;currentPrint=r;const d=r.data||{};
