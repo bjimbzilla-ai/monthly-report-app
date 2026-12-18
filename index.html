@@ -164,7 +164,7 @@ function optionsFor(item){
        .map(o=>o.upozila).filter(Boolean));
      opts=opts.filter(o=>municipalityParents.has(o.name)&&(String(o.label).includes('পৌরসভা')||String(o.label).includes('পৌরসভা')));
    }
-   else if(['upozila','union','ward','unit'].includes(level)) opts=opts.filter(o=>String(o.label).includes('উপজেলা'));
+   else if(['upozila','union','ward','unit'].includes(level)) opts=opts.filter(o=>String(o.label).includes('উপজেলা')||String(o.label).includes('পৌরসভা')||String(o.label).includes('পৌরসভা'));
  }
  if(list==='union_list'&&getVal('upozila'))opts=opts.filter(o=>o.upozila===getVal('upozila'));
  if(list==='village_list'){if(getVal('union'))opts=opts.filter(o=>o.union===getVal('union'));if(getVal('word'))opts=opts.filter(o=>o.word===getVal('word'));}
