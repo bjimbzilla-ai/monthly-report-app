@@ -97,6 +97,17 @@ input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;bord
 <div class="builder-order"><strong>ফর্মের ক্রম পরিবর্তন (Drag &amp; Drop)</strong>
 <p class="muted">আইটেম ধরে টেনে উপরে/নিচে সরান। গ্রুপের ভেতরের ফিল্ডগুলো একসঙ্গে থাকবে। স্থায়ী করতে শেষে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।</p>
 <div id="builderOrderList" class="builder-order-list"></div></div>
+<div class="builder-order" style="border-style:solid;background:#fbfdff">
+ <strong>নতুন আইটেম যোগ করুন</strong>
+ <p class="muted">নতুন প্রশ্ন/ফিল্ড তৈরি করে ফর্মের শেষে যুক্ত করুন। পরে প্রকাশ ও সংরক্ষণ করুন।</p>
+ <div class="grid">
+  <div class="field"><label>ফিল্ড কোড *</label><input id="newFieldName" placeholder="যেমন: new_question"></div>
+  <div class="field"><label>প্রশ্ন/শিরোনাম *</label><input id="newFieldLabel" placeholder="নতুন প্রশ্নের নাম লিখুন"></div>
+  <div class="field"><label>ফিল্ডের ধরন</label><select id="newFieldType"><option value="text">সংক্ষিপ্ত লেখা (text)</option><option value="integer">পূর্ণসংখ্যা (integer)</option><option value="decimal">দশমিক সংখ্যা (decimal)</option><option value="date">তারিখ (date)</option><option value="note">নোট/শিরোনাম (note)</option></select></div>
+  <div class="field"><label>আবশ্যিকতা</label><select id="newFieldRequired"><option value="false">ঐচ্ছিক</option><option value="true">আবশ্যিক</option></select></div>
+ </div>
+ <div class="actions"><button type="button" onclick="addBuilderField()">+ নতুন আইটেম যোগ করুন</button></div>
+</div>
 <div class="grid">
  <div class="field"><label>ফিল্ড খুঁজুন</label><input id="builderSearch" placeholder="ফিল্ডের নাম বা লেবেল লিখুন" oninput="renderBuilderList()"></div>
  <div class="field"><label>ফিল্ড নির্বাচন করুন</label><select id="builderField" onchange="loadBuilderField()"></select></div>
@@ -246,6 +257,23 @@ async function loadFormConfig(){
    DB.survey=data.config.survey;DB.choices=data.config.choices;S=DB.survey;C=DB.choices;
  }
 }
+function addBuilderField(){
+ if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
+ const name=$('newFieldName').value.trim(),label=$('newFieldLabel').value.trim();
+ const type=$('newFieldType').value,required=$('newFieldRequired').value==='true';
+ if(!name||!label){alert('ফিল্ড কোড ও প্রশ্ন/শিরোনাম লিখুন।');return;}
+ if(!/^[a-z][a-z0-9_]*$/.test(name)){alert('ফিল্ড কোড ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হবে; শুধু a-z, 0-9 ও underscore ব্যবহার করুন।');return;}
+ if(S.some(x=>x.name===name)){alert('এই ফিল্ড কোডটি আগে থেকেই আছে।');return;}
+ const item={type,name,label,required};
+ // Keep the new question outside any currently open trailing group.
+ let at=S.length;
+ while(at>0&&String(S[at-1].type||'').split(' ')[0]==='end_group')at--;
+ S.splice(at,0,item);DB.survey=S;
+ $('newFieldName').value='';$('newFieldLabel').value='';$('newFieldRequired').value='false';
+ builderSelectedName=name;renderBuilderList();$('builderField').value=name;loadBuilderField();renderForm();applyProfileScope();
+ $('builderMsg').textContent='নতুন আইটেম খসড়ায় যুক্ত হয়েছে। স্থায়ী করতে “সব পরিবর্তন প্রকাশ ও সংরক্ষণ” চাপুন।';
+}
+
 function renderBuilderList(){
  if(currentProfile?.role!=='admin')return;
  renderBuilderOrder();
