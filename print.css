@@ -1,0 +1,114 @@
+/* প্রিন্ট ও পৃষ্ঠা বিন্যাস */
+
+@page{size:A4;margin:14mm}
+
+@media print{body{background:white;color:black}header,.tabs,.actions,.no-print,#formPanel,#listPanel{display:none!important}main{margin:0;padding:0;max-width:none}.print-view{display:block!important}.print-view h1{text-align:center;font-size:19px}.print-view table{width:100%;border-collapse:collapse}.print-view td,.print-view th{border:1px solid #777;padding:5px;font-size:11px}.print-view h2{font-size:15px;margin-top:14px}.print-view .meta{line-height:1.8;margin:10px 0}}
+
+@media print{
+ body.printing-aggregate *{visibility:hidden!important}
+ body.printing-aggregate #aggregateReport,body.printing-aggregate #aggregateReport *{visibility:visible!important}
+ body.printing-aggregate #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+ body.printing-aggregate .aggregate-report table{font-size:10pt}
+ body.printing-aggregate .aggregate-report tr{break-inside:avoid}
+ body.printing-individual header,body.printing-individual .tabs,body.printing-individual .actions,body.printing-individual .no-print,body.printing-individual #formPanel,body.printing-individual #listPanel{display:none!important}
+ body.printing-individual #printView{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;}
+ body.printing-individual #printView *{visibility:visible!important;color:#000;}
+ body.printing-individual .print-sheet{display:block!important;visibility:visible!important;width:100%!important;background:#fff!important;color:#000!important;}
+ body.printing-individual .print-section{display:block!important;visibility:visible!important;break-inside:auto;}
+ body.printing-individual .print-sheet table{display:table!important;visibility:visible!important;}
+ body.printing-individual .print-sheet thead{display:table-header-group!important;}
+ body.printing-individual .print-sheet tbody{display:table-row-group!important;}
+ body.printing-individual .print-sheet h1{text-align:center;font-size:18pt;margin:0 0 4px}
+ body.printing-individual .print-sheet .subtitle{text-align:center;font-size:11pt;margin-bottom:10px}
+ body.printing-individual .print-sheet .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
+ body.printing-individual .print-sheet h2{font-size:13pt;background:#e9edf3;padding:5px 7px;margin:13px 0 5px;break-after:avoid}
+ body.printing-individual .print-sheet h3{font-size:11pt;margin:9px 0 4px;padding:0;border:0;color:#111;break-after:avoid}
+ body.printing-individual .print-sheet table{width:100%;border-collapse:collapse;margin:4px 0 9px;}
+ body.printing-individual .print-sheet th,body.printing-individual .print-sheet td{border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle}
+ body.printing-individual .print-sheet th{background:#edf0f4;text-align:center}
+ body.printing-individual .print-sheet tr{break-inside:avoid}
+ body.printing-individual .print-sheet .signature{display:flex;justify-content:space-between;margin-top:34px;font-size:10pt}
+ @page{size:A4 portrait;margin:13mm}
+}
+
+@media print{
+ body.printing-individual{background:#fff!important;color:#000!important}
+ body.printing-individual>header,body.printing-individual>main>.tabs,body.printing-individual>main>#formPanel,body.printing-individual>main>#listPanel,body.printing-individual>main>#usersPanel,body.printing-individual>main>#builderPanel{display:none!important}
+ body.printing-individual>main{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.printing-individual>main>#printView,body.printing-individual #printView.print-view{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;opacity:1!important;clip:auto!important;background:#fff!important;color:#000!important}
+ body.printing-individual #printView .print-sheet,body.printing-individual #printView .print-sheet *{visibility:visible!important;opacity:1!important;color:#000!important}
+ body.printing-individual #printView .actions,body.printing-individual #printView .no-print{display:none!important}
+ body.printing-individual #printView .print-section,body.printing-individual #printView table,body.printing-individual #printView tr,body.printing-individual #printView td,body.printing-individual #printView th{visibility:visible!important}
+}
+
+@media print{
+  /* The print view is nested inside #appArea; keep its ancestors printable. */
+  body.printing-individual #appArea,
+  body.printing-individual #appArea.hidden,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#printView{
+    display:block!important;
+    visibility:visible!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #appArea>.no-print,
+  body.printing-individual #appArea>.tabs,
+  body.printing-individual #appArea>#formPanel,
+  body.printing-individual #appArea>#listPanel,
+  body.printing-individual #appArea>#usersPanel,
+  body.printing-individual #appArea>#builderPanel{
+    display:none!important;
+  }
+  body.printing-individual main,
+  body.printing-individual #appArea{
+    position:static!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+  }
+  body.printing-individual #printView,
+  body.printing-individual #printView.hidden,
+  body.printing-individual #printView .print-sheet,
+  body.printing-individual #printView .print-sheet *{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    color:#000!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  body.printing-individual #printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+  body.printing-individual #printView thead{display:table-header-group!important}
+  body.printing-individual #printView tbody{display:table-row-group!important}
+  body.printing-individual #printView tr{display:table-row!important;break-inside:avoid}
+  body.printing-individual #printView th,
+  body.printing-individual #printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+  body.printing-individual #printView .actions,
+  body.printing-individual #printView .no-print{display:none!important}
+}
+
+@media print{
+ body.printing-individual>*{visibility:hidden!important}
+ body.printing-individual>#printView,
+ body.printing-individual>#printView *{visibility:visible!important}
+ body.printing-individual>header,
+ body.printing-individual>main{display:none!important}
+ body.printing-individual>#printView{
+  display:block!important;position:static!important;visibility:visible!important;
+  width:100%!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;margin:0!important;padding:0!important;
+  background:#fff!important;color:#000!important;opacity:1!important;
+ }
+ body.printing-individual>#printView .print-sheet{display:block!important;width:100%!important}
+ body.printing-individual>#printView .actions{display:none!important}
+ body.printing-individual>#printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
+ body.printing-individual>#printView thead{display:table-header-group!important}
+ body.printing-individual>#printView tbody{display:table-row-group!important}
+ body.printing-individual>#printView tr{display:table-row!important;break-inside:avoid}
+ body.printing-individual>#printView th,
+ body.printing-individual>#printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+}
