@@ -975,7 +975,7 @@ function userScopeChanged(){
 }
 function buildUserScope(){const role=$('uRole').value;if(role==='admin')return {};const level=$('uLevel').value;let sc={};if(role==='reporter'&&level)sc.report_level=level;if($('uDivision').value)sc.bibhag_name=$('uDivision').value;if($('uUpazila').value)sc.upozila=$('uUpazila').value;if($('uUnion').value)sc.union=$('uUnion').value;if($('uWard').value)sc.word=$('uWard').value;if(role==='reporter'&&level==='unit'&&$('uUnit').value)sc.unit=$('uUnit').value;return sc;}
 function clearUserForm(){editingUserId=null;['uName','uEmail','uPassword'].forEach(id=>$(id).value='');$('uEmail').readOnly=false;$('uRole').value='reporter';['uLevel','uDivision','uUpazila','uUnion','uWard','uUnit'].forEach(id=>$(id).value='');userScopeChanged();userRoleChanged();$('userMsg').textContent='';}
-async function callUserFunction(body){const {data,error}=await sb.functions.invoke('manage-user',{body});if(error)throw error; if(data?.error)throw new Error(data.error);return data;}
+async function callUserFunction(body){const {data,error}=await sb.functions.invoke('manage_user',{body});if(error)throw error; if(data?.error)throw new Error(data.error);return data;}
 async function saveManagedUser(){
  const name=$('uName').value.trim(),email=$('uEmail').value.trim(),password=$('uPassword').value,role=$('uRole').value;
  if(!name||(!editingUserId&&!email)||(!editingUserId&&password.length<8)){ $('userMsg').textContent='নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।';return; }
