@@ -1,159 +1,160 @@
 /* ==========================================================
-   PRINT DESIGNER – Admin configurable print stylesheet
-   Version: 2.0
-   ব্যবহার:
-   - Admin UI থেকে body বা #printView-এ CSS custom properties
-     (যেমন --pd-columns: 2) সেট করুন।
-   - body-তে printing-individual / printing-aggregate class
-     আগের মতো ব্যবহার করুন।
-   - ঐচ্ছিক data-print-* attribute দিয়েও সেটিং নিয়ন্ত্রণ করা যাবে।
+   PRINT DESIGNER – ছবির মতো হুবহু প্রিন্ট স্টাইলশিট
    ========================================================== */
 
-/* ---------- Default settings (Admin UI can override these) ---------- */
 :root {
   --pd-paper: A4;
   --pd-orientation: portrait;
-  --pd-margin-top: 12mm;
-  --pd-margin-right: 12mm;
-  --pd-margin-bottom: 14mm;
-  --pd-margin-left: 12mm;
+  --pd-margin-top: 10mm;
+  --pd-margin-right: 10mm;
+  --pd-margin-bottom: 10mm;
+  --pd-margin-left: 10mm;
 
   --pd-columns: 1;
-  --pd-column-gap: 5mm;
-  --pd-row-gap: 3mm;
+  --pd-column-gap: 4mm;
+  --pd-row-gap: 2mm;
 
-  --pd-font-family: "Tiro Bangla", "Noto Serif Bengali", serif;
+  /* ছবির মতো বাংলা ফন্ট এবং সাইজ */
+  --pd-font-family: "SolaimanLipi", "Nikosh", "Kalpurush", "Noto Serif Bengali", sans-serif;
   --pd-font-size: 9.5pt;
-  --pd-title-size: 18pt;
-  --pd-heading-size: 12pt;
-  --pd-line-height: 1.35;
+  --pd-title-size: 13pt;
+  --pd-heading-size: 10.5pt;
+  --pd-line-height: 1.25;
 
+  /* ছবির মতো মোটা কালো বর্ডার ও টাইট প্যাডিং */
   --pd-cell-padding-y: 3px;
-  --pd-cell-padding-x: 5px;
-  --pd-border-width: 0.6pt;
-  --pd-border-color: #555;
+  --pd-cell-padding-x: 6px;
+  --pd-border-width: 1.2pt;
+  --pd-border-color: #000000;
   --pd-border-style: solid;
   --pd-border-radius: 0;
 
-  --pd-text-color: #111;
-  --pd-heading-bg: #edf0f4;
-  --pd-header-bg: #e7ebf0;
-  --pd-zebra-bg: #f7f7f7;
+  /* ছবির মতো সাদা ব্যাকগ্রাউন্ড (কোনো ধূসর শেড ছাড়া) */
+  --pd-text-color: #000000;
+  --pd-heading-bg: transparent;
+  --pd-header-bg: #ffffff;
+  --pd-zebra-bg: #ffffff;
 
   --pd-meta-columns: 2;
-  --pd-signature-gap: 24mm;
-  --pd-section-gap: 8mm;
+  --pd-signature-gap: 20mm;
+  --pd-section-gap: 3mm;
 }
 
-/* ---------- Optional presets ---------- */
-body[data-print-layout="compact"] {
-  --pd-font-size: 8.5pt;
-  --pd-cell-padding-y: 2px;
-  --pd-cell-padding-x: 3px;
-  --pd-section-gap: 5mm;
-}
-body[data-print-layout="comfortable"] {
-  --pd-font-size: 10.5pt;
-  --pd-cell-padding-y: 5px;
-  --pd-cell-padding-x: 7px;
-  --pd-section-gap: 10mm;
-}
-body[data-print-columns="2"] { --pd-columns: 2; }
-body[data-print-columns="3"] { --pd-columns: 3; }
-body[data-print-columns="1"] { --pd-columns: 1; }
-body[data-print-orientation="landscape"] { --pd-orientation: landscape; }
-body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
-
-/* ---------- Screen preview helpers ---------- */
+/* ---------- মূল কন্টেইনার ---------- */
 .print-view,
 #printView,
 #aggregateReport {
   box-sizing: border-box;
   font-family: var(--pd-font-family);
   color: var(--pd-text-color);
+  background: #fff;
 }
 .print-view *,
 #printView *,
-#aggregateReport * { box-sizing: border-box; }
-
-.print-designer-preview {
-  width: min(100%, 210mm);
-  min-height: 180mm;
-  margin: 0 auto;
-  padding: 12mm;
-  background: #fff;
-  color: #111;
-  box-shadow: 0 2px 14px #00000018;
-  font-family: var(--pd-font-family);
+#aggregateReport * {
+  box-sizing: border-box;
 }
-.print-preview-grid,
-.print-view .print-grid,
-#printView .print-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--pd-columns), minmax(0, 1fr));
-  gap: var(--pd-row-gap) var(--pd-column-gap);
-}
-.print-preview-grid > *,
-.print-view .print-grid > *,
-#printView .print-grid > * { min-width: 0; }
 
-.print-view .meta-grid,
-#printView .meta-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--pd-meta-columns), minmax(0, 1fr));
-  gap: 3px 12px;
+/* ---------- সেকশন ও হেডিং (ছবির ১, ২ নং পয়েন্টের মতো) ---------- */
+.print-view .section-title,
+#printView .section-title {
+  font-size: 11pt;
+  font-weight: 700;
+  text-decoration: underline;
+  margin: 0 0 2mm;
 }
-.print-view .print-section,
-#printView .print-section { margin-block: var(--pd-section-gap); }
 
+.print-view h2,
+#printView h2 {
+  font-size: var(--pd-heading-size);
+  font-weight: 700;
+  background: transparent;
+  padding: 0;
+  margin: 3mm 0 1mm;
+}
+
+/* ---------- ড্যাশড লাইন ইনপুট ফিল্ড (ছবির উপরের অংশের মতো) ---------- */
+.print-view .header-info,
+#printView .header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.5mm;
+  font-weight: 700;
+  font-size: 9.5pt;
+}
+
+.print-view .dashed-fill,
+#printView .dashed-fill {
+  display: inline-block;
+  min-width: 140px;
+  border-bottom: 1pt dashed #000;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.print-view .helper-note,
+#printView .helper-note {
+  font-size: 8pt;
+  font-weight: 400;
+  margin: 1mm 0 2mm;
+  padding-left: 12px;
+}
+
+/* ---------- টেবিল ডিজাইন (ছবির মতো মোটা বর্ডার ও অলাইনমেন্ট) ---------- */
 .print-view table,
 #printView table,
 #aggregateReport table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: auto;
+  table-layout: fixed;
+  margin-bottom: 2.5mm;
+  border: 1.4pt solid #000;
 }
-.print-view th, .print-view td,
-#printView th, #printView td,
-#aggregateReport th, #aggregateReport td {
+
+.print-view th,
+.print-view td,
+#printView th,
+#printView td,
+#aggregateReport th,
+#aggregateReport td {
   border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color);
   padding: var(--pd-cell-padding-y) var(--pd-cell-padding-x);
   font-size: var(--pd-font-size);
   line-height: var(--pd-line-height);
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  color: #000;
+  overflow-wrap: break-word;
 }
-.print-view th, #printView th, #aggregateReport th {
-  background: var(--pd-header-bg);
+
+/* টেবিল হেডার: সাদা ব্যাকগ্রাউন্ড, বোল্ড ও মাঝখানে অলাইন */
+.print-view th,
+#printView th,
+#aggregateReport th {
+  background: #ffffff !important;
   text-align: center;
   font-weight: 700;
 }
-.print-view h1, #printView h1 {
-  text-align: center;
-  font-size: var(--pd-title-size);
-  margin: 0 0 3mm;
-}
-.print-view h2, #printView h2 {
-  font-size: var(--pd-heading-size);
-  background: var(--pd-heading-bg);
-  padding: 4px 6px;
-  margin: 5mm 0 2mm;
-}
-.print-view .subtitle, #printView .subtitle {
-  text-align: center;
-  margin-bottom: 3mm;
-}
-.print-view .signature, #printView .signature {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--pd-signature-gap);
-  margin-top: 18mm;
+
+/* প্রথম কলাম ("বিবরণ"): বাম দিকে অলাইন ও নির্দিষ্ট প্রস্থ */
+.print-view td:first-child,
+#printView td:first-child,
+#aggregateReport td:first-child {
+  text-align: left;
+  width: 34%;
 }
 
-/* ---------- Print page ---------- */
+/* সংখ্যা বা ডাটা কলামগুলো মাঝখানে অলাইন */
+.print-view td:not(:first-child),
+#printView td:not(:first-child),
+#aggregateReport td:not(:first-child) {
+  text-align: center;
+}
+
+/* ---------- প্রিন্ট মিডিয়া কোয়েরি ---------- */
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 10mm;
 }
 
 @media print {
@@ -167,7 +168,7 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     print-color-adjust: exact;
   }
 
-  /* Hide application chrome; print output remains visible. */
+  /* অ্যাপ্লিকেশনের বাড়তি অংশ লুকানো */
   body.printing-individual > header,
   body.printing-individual .tabs,
   body.printing-individual .actions,
@@ -197,80 +198,11 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     position: static !important;
     width: 100% !important;
     max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
     background: #fff !important;
     color: #000 !important;
     box-shadow: none !important;
-  }
-
-  body.printing-individual #printView *,
-  body.printing-aggregate #aggregateReport * {
-    visibility: visible !important;
-    color: #000;
-  }
-
-  body.printing-individual #printView .actions,
-  body.printing-individual #printView .no-print,
-  body.printing-aggregate #aggregateReport .actions,
-  body.printing-aggregate #aggregateReport .no-print {
-    display: none !important;
-  }
-
-  /* Configurable multi-column sections.
-     Apply class="print-grid" to the container that should flow in columns. */
-  body.printing-individual #printView .print-grid,
-  body.printing-aggregate #aggregateReport .print-grid {
-    display: grid !important;
-    grid-template-columns: repeat(var(--pd-columns), minmax(0, 1fr)) !important;
-    column-gap: var(--pd-column-gap) !important;
-    row-gap: var(--pd-row-gap) !important;
-    align-items: start;
-  }
-  body.printing-individual #printView .print-grid > *,
-  body.printing-aggregate #aggregateReport .print-grid > * {
-    min-width: 0;
-    break-inside: avoid;
-  }
-
-  body.printing-individual #printView .meta-grid,
-  body.printing-aggregate #aggregateReport .meta-grid {
-    display: grid !important;
-    grid-template-columns: repeat(var(--pd-meta-columns), minmax(0, 1fr)) !important;
-    gap: 3px 12px;
-    border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color);
-    padding: 6px;
-    margin: 3mm 0;
-    font-size: var(--pd-font-size);
-  }
-
-  body.printing-individual #printView h1,
-  body.printing-aggregate #aggregateReport h1 {
-    text-align: center;
-    font-size: var(--pd-title-size);
-    line-height: 1.2;
-    margin: 0 0 2mm;
-    break-after: avoid;
-  }
-  body.printing-individual #printView h2,
-  body.printing-aggregate #aggregateReport h2 {
-    font-size: var(--pd-heading-size);
-    background: var(--pd-heading-bg) !important;
-    padding: 4px 6px;
-    margin: 4mm 0 2mm;
-    break-after: avoid;
-  }
-  body.printing-individual #printView h3,
-  body.printing-aggregate #aggregateReport h3 {
-    font-size: calc(var(--pd-font-size) + 1pt);
-    margin: 3mm 0 1mm;
-    break-after: avoid;
   }
 
   body.printing-individual #printView table,
@@ -278,77 +210,23 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     display: table !important;
     width: 100% !important;
     border-collapse: collapse !important;
-    margin: 1mm 0 3mm;
-    font-size: var(--pd-font-size);
+    border: 1.4pt solid #000 !important;
+    margin: 1mm 0 2.5mm !important;
   }
-  body.printing-individual #printView thead,
-  body.printing-aggregate #aggregateReport thead { display: table-header-group !important; }
-  body.printing-individual #printView tbody,
-  body.printing-aggregate #aggregateReport tbody { display: table-row-group !important; }
+
   body.printing-individual #printView tr,
   body.printing-aggregate #aggregateReport tr {
-    display: table-row !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
   body.printing-individual #printView th,
   body.printing-individual #printView td,
   body.printing-aggregate #aggregateReport th,
   body.printing-aggregate #aggregateReport td {
-    display: table-cell !important;
-    border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color) !important;
-    padding: var(--pd-cell-padding-y) var(--pd-cell-padding-x) !important;
-    font-size: var(--pd-font-size) !important;
-    line-height: var(--pd-line-height);
-    vertical-align: middle;
-  }
-
-  body.printing-individual #printView th,
-  body.printing-aggregate #aggregateReport th {
-    background: var(--pd-header-bg) !important;
-    text-align: center;
-  }
-  body.printing-individual #printView .print-section,
-  body.printing-aggregate #aggregateReport .print-section {
-    margin-block: var(--pd-section-gap);
-  }
-  body.printing-individual #printView .signature,
-  body.printing-aggregate #aggregateReport .signature {
-    display: flex !important;
-    justify-content: space-between;
-    gap: var(--pd-signature-gap);
-    margin-top: 18mm;
-    break-inside: avoid;
-  }
-
-  /* Utility classes that the Admin Designer may toggle. */
-  body.printing-individual #printView .print-no-border *,
-  body.printing-aggregate #aggregateReport .print-no-border * {
-    border: 0 !important;
-  }
-  body.printing-individual #printView .print-compact td,
-  body.printing-individual #printView .print-compact th,
-  body.printing-aggregate #aggregateReport .print-compact td,
-  body.printing-aggregate #aggregateReport .print-compact th {
-    padding: 2px 3px !important;
-  }
-  body.printing-individual #printView .print-repeat-header thead,
-  body.printing-aggregate #aggregateReport .print-repeat-header thead {
-    display: table-header-group !important;
-  }
-
-  /* Avoid forcing every descendant to display:block: it breaks table layout. */
-  body.printing-individual #printView,
-  body.printing-aggregate #aggregateReport {
-    contain: none !important;
-    transform: none !important;
-  }
-}
-
-/* ---------- Screen-only visibility ---------- */
-@media screen {
-  body.printing-individual #printView,
-  body.printing-aggregate #aggregateReport {
-    display: block;
+    border: 1.2pt solid #000 !important;
+    padding: 3px 6px !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 }
