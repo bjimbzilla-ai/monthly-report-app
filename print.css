@@ -1,114 +1,354 @@
-/* প্রিন্ট ও পৃষ্ঠা বিন্যাস */
+/* ==========================================================
+   PRINT DESIGNER – Admin configurable print stylesheet
+   Version: 2.0
+   ব্যবহার:
+   - Admin UI থেকে body বা #printView-এ CSS custom properties
+     (যেমন --pd-columns: 2) সেট করুন।
+   - body-তে printing-individual / printing-aggregate class
+     আগের মতো ব্যবহার করুন।
+   - ঐচ্ছিক data-print-* attribute দিয়েও সেটিং নিয়ন্ত্রণ করা যাবে।
+   ========================================================== */
 
-@page{size:A4;margin:14mm}
+/* ---------- Default settings (Admin UI can override these) ---------- */
+:root {
+  --pd-paper: A4;
+  --pd-orientation: portrait;
+  --pd-margin-top: 12mm;
+  --pd-margin-right: 12mm;
+  --pd-margin-bottom: 14mm;
+  --pd-margin-left: 12mm;
 
-@media print{body{background:white;color:black}header,.tabs,.actions,.no-print,#formPanel,#listPanel{display:none!important}main{margin:0;padding:0;max-width:none}.print-view{display:block!important}.print-view h1{text-align:center;font-size:19px}.print-view table{width:100%;border-collapse:collapse}.print-view td,.print-view th{border:1px solid #777;padding:5px;font-size:11px}.print-view h2{font-size:15px;margin-top:14px}.print-view .meta{line-height:1.8;margin:10px 0}}
+  --pd-columns: 1;
+  --pd-column-gap: 5mm;
+  --pd-row-gap: 3mm;
 
-@media print{
- body.printing-aggregate *{visibility:hidden!important}
- body.printing-aggregate #aggregateReport,body.printing-aggregate #aggregateReport *{visibility:visible!important}
- body.printing-aggregate #aggregateReport{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
- body.printing-aggregate .aggregate-report table{font-size:10pt}
- body.printing-aggregate .aggregate-report tr{break-inside:avoid}
- body.printing-individual header,body.printing-individual .tabs,body.printing-individual .actions,body.printing-individual .no-print,body.printing-individual #formPanel,body.printing-individual #listPanel{display:none!important}
- body.printing-individual #printView{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;}
- body.printing-individual #printView *{visibility:visible!important;color:#000;}
- body.printing-individual .print-sheet{display:block!important;visibility:visible!important;width:100%!important;background:#fff!important;color:#000!important;}
- body.printing-individual .print-section{display:block!important;visibility:visible!important;break-inside:auto;}
- body.printing-individual .print-sheet table{display:table!important;visibility:visible!important;}
- body.printing-individual .print-sheet thead{display:table-header-group!important;}
- body.printing-individual .print-sheet tbody{display:table-row-group!important;}
- body.printing-individual .print-sheet h1{text-align:center;font-size:18pt;margin:0 0 4px}
- body.printing-individual .print-sheet .subtitle{text-align:center;font-size:11pt;margin-bottom:10px}
- body.printing-individual .print-sheet .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
- body.printing-individual .print-sheet h2{font-size:13pt;background:#e9edf3;padding:5px 7px;margin:13px 0 5px;break-after:avoid}
- body.printing-individual .print-sheet h3{font-size:11pt;margin:9px 0 4px;padding:0;border:0;color:#111;break-after:avoid}
- body.printing-individual .print-sheet table{width:100%;border-collapse:collapse;margin:4px 0 9px;}
- body.printing-individual .print-sheet th,body.printing-individual .print-sheet td{border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle}
- body.printing-individual .print-sheet th{background:#edf0f4;text-align:center}
- body.printing-individual .print-sheet tr{break-inside:avoid}
- body.printing-individual .print-sheet .signature{display:flex;justify-content:space-between;margin-top:34px;font-size:10pt}
- @page{size:A4 portrait;margin:13mm}
+  --pd-font-family: "Tiro Bangla", "Noto Serif Bengali", serif;
+  --pd-font-size: 9.5pt;
+  --pd-title-size: 18pt;
+  --pd-heading-size: 12pt;
+  --pd-line-height: 1.35;
+
+  --pd-cell-padding-y: 3px;
+  --pd-cell-padding-x: 5px;
+  --pd-border-width: 0.6pt;
+  --pd-border-color: #555;
+  --pd-border-style: solid;
+  --pd-border-radius: 0;
+
+  --pd-text-color: #111;
+  --pd-heading-bg: #edf0f4;
+  --pd-header-bg: #e7ebf0;
+  --pd-zebra-bg: #f7f7f7;
+
+  --pd-meta-columns: 2;
+  --pd-signature-gap: 24mm;
+  --pd-section-gap: 8mm;
 }
 
-@media print{
- body.printing-individual{background:#fff!important;color:#000!important}
- body.printing-individual>header,body.printing-individual>main>.tabs,body.printing-individual>main>#formPanel,body.printing-individual>main>#listPanel,body.printing-individual>main>#usersPanel,body.printing-individual>main>#builderPanel{display:none!important}
- body.printing-individual>main{display:block!important;visibility:visible!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
- body.printing-individual>main>#printView,body.printing-individual #printView.print-view{display:block!important;visibility:visible!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;opacity:1!important;clip:auto!important;background:#fff!important;color:#000!important}
- body.printing-individual #printView .print-sheet,body.printing-individual #printView .print-sheet *{visibility:visible!important;opacity:1!important;color:#000!important}
- body.printing-individual #printView .actions,body.printing-individual #printView .no-print{display:none!important}
- body.printing-individual #printView .print-section,body.printing-individual #printView table,body.printing-individual #printView tr,body.printing-individual #printView td,body.printing-individual #printView th{visibility:visible!important}
+/* ---------- Optional presets ---------- */
+body[data-print-layout="compact"] {
+  --pd-font-size: 8.5pt;
+  --pd-cell-padding-y: 2px;
+  --pd-cell-padding-x: 3px;
+  --pd-section-gap: 5mm;
+}
+body[data-print-layout="comfortable"] {
+  --pd-font-size: 10.5pt;
+  --pd-cell-padding-y: 5px;
+  --pd-cell-padding-x: 7px;
+  --pd-section-gap: 10mm;
+}
+body[data-print-columns="2"] { --pd-columns: 2; }
+body[data-print-columns="3"] { --pd-columns: 3; }
+body[data-print-columns="1"] { --pd-columns: 1; }
+body[data-print-orientation="landscape"] { --pd-orientation: landscape; }
+body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
+
+/* ---------- Screen preview helpers ---------- */
+.print-view,
+#printView,
+#aggregateReport {
+  box-sizing: border-box;
+  font-family: var(--pd-font-family);
+  color: var(--pd-text-color);
+}
+.print-view *,
+#printView *,
+#aggregateReport * { box-sizing: border-box; }
+
+.print-designer-preview {
+  width: min(100%, 210mm);
+  min-height: 180mm;
+  margin: 0 auto;
+  padding: 12mm;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 2px 14px #00000018;
+  font-family: var(--pd-font-family);
+}
+.print-preview-grid,
+.print-view .print-grid,
+#printView .print-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pd-columns), minmax(0, 1fr));
+  gap: var(--pd-row-gap) var(--pd-column-gap);
+}
+.print-preview-grid > *,
+.print-view .print-grid > *,
+#printView .print-grid > * { min-width: 0; }
+
+.print-view .meta-grid,
+#printView .meta-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pd-meta-columns), minmax(0, 1fr));
+  gap: 3px 12px;
+}
+.print-view .print-section,
+#printView .print-section { margin-block: var(--pd-section-gap); }
+
+.print-view table,
+#printView table,
+#aggregateReport table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.print-view th, .print-view td,
+#printView th, #printView td,
+#aggregateReport th, #aggregateReport td {
+  border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color);
+  padding: var(--pd-cell-padding-y) var(--pd-cell-padding-x);
+  font-size: var(--pd-font-size);
+  line-height: var(--pd-line-height);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.print-view th, #printView th, #aggregateReport th {
+  background: var(--pd-header-bg);
+  text-align: center;
+  font-weight: 700;
+}
+.print-view h1, #printView h1 {
+  text-align: center;
+  font-size: var(--pd-title-size);
+  margin: 0 0 3mm;
+}
+.print-view h2, #printView h2 {
+  font-size: var(--pd-heading-size);
+  background: var(--pd-heading-bg);
+  padding: 4px 6px;
+  margin: 5mm 0 2mm;
+}
+.print-view .subtitle, #printView .subtitle {
+  text-align: center;
+  margin-bottom: 3mm;
+}
+.print-view .signature, #printView .signature {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pd-signature-gap);
+  margin-top: 18mm;
 }
 
-@media print{
-  /* The print view is nested inside #appArea; keep its ancestors printable. */
+/* ---------- Print page ---------- */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: var(--pd-font-family) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide application chrome; print output remains visible. */
+  body.printing-individual > header,
+  body.printing-individual .tabs,
+  body.printing-individual .actions,
+  body.printing-individual .no-print,
+  body.printing-individual #formPanel,
+  body.printing-individual #listPanel,
+  body.printing-individual #usersPanel,
+  body.printing-individual #builderPanel,
+  body.printing-aggregate > header,
+  body.printing-aggregate .tabs,
+  body.printing-aggregate .actions,
+  body.printing-aggregate .no-print,
+  body.printing-aggregate #formPanel,
+  body.printing-aggregate #listPanel,
+  body.printing-aggregate #usersPanel,
+  body.printing-aggregate #builderPanel {
+    display: none !important;
+  }
+
+  body.printing-individual > main,
   body.printing-individual #appArea,
-  body.printing-individual #appArea.hidden,
-  body.printing-individual #appArea>.tabs,
-  body.printing-individual #appArea>#printView{
-    display:block!important;
-    visibility:visible!important;
-    height:auto!important;
-    max-height:none!important;
-    overflow:visible!important;
-  }
-  body.printing-individual #appArea>.no-print,
-  body.printing-individual #appArea>.tabs,
-  body.printing-individual #appArea>#formPanel,
-  body.printing-individual #appArea>#listPanel,
-  body.printing-individual #appArea>#usersPanel,
-  body.printing-individual #appArea>#builderPanel{
-    display:none!important;
-  }
-  body.printing-individual main,
-  body.printing-individual #appArea{
-    position:static!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
-    background:#fff!important;
-  }
   body.printing-individual #printView,
-  body.printing-individual #printView.hidden,
-  body.printing-individual #printView .print-sheet,
-  body.printing-individual #printView .print-sheet *{
-    display:block!important;
-    visibility:visible!important;
-    opacity:1!important;
-    color:#000!important;
-    height:auto!important;
-    max-height:none!important;
-    overflow:visible!important;
+  body.printing-aggregate > main,
+  body.printing-aggregate #appArea,
+  body.printing-aggregate #aggregateReport {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
   }
-  body.printing-individual #printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
-  body.printing-individual #printView thead{display:table-header-group!important}
-  body.printing-individual #printView tbody{display:table-row-group!important}
-  body.printing-individual #printView tr{display:table-row!important;break-inside:avoid}
-  body.printing-individual #printView th,
-  body.printing-individual #printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+
+  body.printing-individual #printView *,
+  body.printing-aggregate #aggregateReport * {
+    visibility: visible !important;
+    color: #000;
+  }
+
   body.printing-individual #printView .actions,
-  body.printing-individual #printView .no-print{display:none!important}
+  body.printing-individual #printView .no-print,
+  body.printing-aggregate #aggregateReport .actions,
+  body.printing-aggregate #aggregateReport .no-print {
+    display: none !important;
+  }
+
+  /* Configurable multi-column sections.
+     Apply class="print-grid" to the container that should flow in columns. */
+  body.printing-individual #printView .print-grid,
+  body.printing-aggregate #aggregateReport .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(var(--pd-columns), minmax(0, 1fr)) !important;
+    column-gap: var(--pd-column-gap) !important;
+    row-gap: var(--pd-row-gap) !important;
+    align-items: start;
+  }
+  body.printing-individual #printView .print-grid > *,
+  body.printing-aggregate #aggregateReport .print-grid > * {
+    min-width: 0;
+    break-inside: avoid;
+  }
+
+  body.printing-individual #printView .meta-grid,
+  body.printing-aggregate #aggregateReport .meta-grid {
+    display: grid !important;
+    grid-template-columns: repeat(var(--pd-meta-columns), minmax(0, 1fr)) !important;
+    gap: 3px 12px;
+    border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color);
+    padding: 6px;
+    margin: 3mm 0;
+    font-size: var(--pd-font-size);
+  }
+
+  body.printing-individual #printView h1,
+  body.printing-aggregate #aggregateReport h1 {
+    text-align: center;
+    font-size: var(--pd-title-size);
+    line-height: 1.2;
+    margin: 0 0 2mm;
+    break-after: avoid;
+  }
+  body.printing-individual #printView h2,
+  body.printing-aggregate #aggregateReport h2 {
+    font-size: var(--pd-heading-size);
+    background: var(--pd-heading-bg) !important;
+    padding: 4px 6px;
+    margin: 4mm 0 2mm;
+    break-after: avoid;
+  }
+  body.printing-individual #printView h3,
+  body.printing-aggregate #aggregateReport h3 {
+    font-size: calc(var(--pd-font-size) + 1pt);
+    margin: 3mm 0 1mm;
+    break-after: avoid;
+  }
+
+  body.printing-individual #printView table,
+  body.printing-aggregate #aggregateReport table {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 1mm 0 3mm;
+    font-size: var(--pd-font-size);
+  }
+  body.printing-individual #printView thead,
+  body.printing-aggregate #aggregateReport thead { display: table-header-group !important; }
+  body.printing-individual #printView tbody,
+  body.printing-aggregate #aggregateReport tbody { display: table-row-group !important; }
+  body.printing-individual #printView tr,
+  body.printing-aggregate #aggregateReport tr {
+    display: table-row !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.printing-individual #printView th,
+  body.printing-individual #printView td,
+  body.printing-aggregate #aggregateReport th,
+  body.printing-aggregate #aggregateReport td {
+    display: table-cell !important;
+    border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color) !important;
+    padding: var(--pd-cell-padding-y) var(--pd-cell-padding-x) !important;
+    font-size: var(--pd-font-size) !important;
+    line-height: var(--pd-line-height);
+    vertical-align: middle;
+  }
+
+  body.printing-individual #printView th,
+  body.printing-aggregate #aggregateReport th {
+    background: var(--pd-header-bg) !important;
+    text-align: center;
+  }
+  body.printing-individual #printView .print-section,
+  body.printing-aggregate #aggregateReport .print-section {
+    margin-block: var(--pd-section-gap);
+  }
+  body.printing-individual #printView .signature,
+  body.printing-aggregate #aggregateReport .signature {
+    display: flex !important;
+    justify-content: space-between;
+    gap: var(--pd-signature-gap);
+    margin-top: 18mm;
+    break-inside: avoid;
+  }
+
+  /* Utility classes that the Admin Designer may toggle. */
+  body.printing-individual #printView .print-no-border *,
+  body.printing-aggregate #aggregateReport .print-no-border * {
+    border: 0 !important;
+  }
+  body.printing-individual #printView .print-compact td,
+  body.printing-individual #printView .print-compact th,
+  body.printing-aggregate #aggregateReport .print-compact td,
+  body.printing-aggregate #aggregateReport .print-compact th {
+    padding: 2px 3px !important;
+  }
+  body.printing-individual #printView .print-repeat-header thead,
+  body.printing-aggregate #aggregateReport .print-repeat-header thead {
+    display: table-header-group !important;
+  }
+
+  /* Avoid forcing every descendant to display:block: it breaks table layout. */
+  body.printing-individual #printView,
+  body.printing-aggregate #aggregateReport {
+    contain: none !important;
+    transform: none !important;
+  }
 }
 
-@media print{
- body.printing-individual>*{visibility:hidden!important}
- body.printing-individual>#printView,
- body.printing-individual>#printView *{visibility:visible!important}
- body.printing-individual>header,
- body.printing-individual>main{display:none!important}
- body.printing-individual>#printView{
-  display:block!important;position:static!important;visibility:visible!important;
-  width:100%!important;height:auto!important;max-height:none!important;
-  overflow:visible!important;margin:0!important;padding:0!important;
-  background:#fff!important;color:#000!important;opacity:1!important;
- }
- body.printing-individual>#printView .print-sheet{display:block!important;width:100%!important}
- body.printing-individual>#printView .actions{display:none!important}
- body.printing-individual>#printView table{display:table!important;width:100%!important;border-collapse:collapse!important}
- body.printing-individual>#printView thead{display:table-header-group!important}
- body.printing-individual>#printView tbody{display:table-row-group!important}
- body.printing-individual>#printView tr{display:table-row!important;break-inside:avoid}
- body.printing-individual>#printView th,
- body.printing-individual>#printView td{display:table-cell!important;border:1px solid #555!important;padding:4px 6px!important}
+/* ---------- Screen-only visibility ---------- */
+@media screen {
+  body.printing-individual #printView,
+  body.printing-aggregate #aggregateReport {
+    display: block;
+  }
 }
