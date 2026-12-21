@@ -1,15 +1,141 @@
 /* ==========================================================
-   PRINT DESIGNER – Admin configurable print stylesheet
-   Version: 2.0
-   ব্যবহার:
-   - Admin UI থেকে body বা #printView-এ CSS custom properties
-     (যেমন --pd-columns: 2) সেট করুন।
-   - body-তে printing-individual / printing-aggregate class
-     আগের মতো ব্যবহার করুন।
-   - ঐচ্ছিক data-print-* attribute দিয়েও সেটিং নিয়ন্ত্রণ করা যাবে।
+   MAIN SCREEN & PRINT STYLESHEET (Fixed Version)
    ========================================================== */
 
-/* ---------- Default settings (Admin UI can override these) ---------- */
+/* ---------- 1. Screen Layout & Base UI Styles (নতুন যুক্ত করা হয়েছে) ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Tiro Bangla", sans-serif;
+  background-color: #f4f6f9;
+  color: #1e293b;
+  margin: 0;
+  padding: 16px;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+/* পেইজের মূল কন্টেইনার যেন বাম দিকে কেটে না যায় */
+body > header,
+body > main,
+#appArea {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 16px;
+}
+
+/* হেডার ও লগআউট বার */
+header, .top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+/* নেভিগেশন ট্যাব বাটনসমূহ */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 10px;
+}
+
+.tabs button {
+  background: #e2e8f0;
+  color: #1e293b;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tabs button.active,
+.tabs button:hover {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+/* সাধারণ বাটন */
+button {
+  background: #0f766e;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button:hover {
+  background: #115e59;
+}
+
+button.secondary,
+button[type="reset"] {
+  background: #64748b;
+}
+
+/* ফর্ম ফিল্ড এবং লেবেল ডিজাইন */
+form label,
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  color: #0f172a;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  max-width: 480px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #fff;
+  display: block;
+  margin-bottom: 6px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+}
+
+small, .hint, .help-text {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+/* ---------- 2. Default Print Designer Settings ---------- */
 :root {
   --pd-paper: A4;
   --pd-orientation: portrait;
@@ -167,7 +293,6 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     print-color-adjust: exact;
   }
 
-  /* Hide application chrome; print output remains visible. */
   body.printing-individual > header,
   body.printing-individual .tabs,
   body.printing-individual .actions,
@@ -223,8 +348,6 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     display: none !important;
   }
 
-  /* Configurable multi-column sections.
-     Apply class="print-grid" to the container that should flow in columns. */
   body.printing-individual #printView .print-grid,
   body.printing-aggregate #aggregateReport .print-grid {
     display: grid !important;
@@ -278,77 +401,3 @@ body[data-print-orientation="portrait"] { --pd-orientation: portrait; }
     display: table !important;
     width: 100% !important;
     border-collapse: collapse !important;
-    margin: 1mm 0 3mm;
-    font-size: var(--pd-font-size);
-  }
-  body.printing-individual #printView thead,
-  body.printing-aggregate #aggregateReport thead { display: table-header-group !important; }
-  body.printing-individual #printView tbody,
-  body.printing-aggregate #aggregateReport tbody { display: table-row-group !important; }
-  body.printing-individual #printView tr,
-  body.printing-aggregate #aggregateReport tr {
-    display: table-row !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  body.printing-individual #printView th,
-  body.printing-individual #printView td,
-  body.printing-aggregate #aggregateReport th,
-  body.printing-aggregate #aggregateReport td {
-    display: table-cell !important;
-    border: var(--pd-border-width) var(--pd-border-style) var(--pd-border-color) !important;
-    padding: var(--pd-cell-padding-y) var(--pd-cell-padding-x) !important;
-    font-size: var(--pd-font-size) !important;
-    line-height: var(--pd-line-height);
-    vertical-align: middle;
-  }
-
-  body.printing-individual #printView th,
-  body.printing-aggregate #aggregateReport th {
-    background: var(--pd-header-bg) !important;
-    text-align: center;
-  }
-  body.printing-individual #printView .print-section,
-  body.printing-aggregate #aggregateReport .print-section {
-    margin-block: var(--pd-section-gap);
-  }
-  body.printing-individual #printView .signature,
-  body.printing-aggregate #aggregateReport .signature {
-    display: flex !important;
-    justify-content: space-between;
-    gap: var(--pd-signature-gap);
-    margin-top: 18mm;
-    break-inside: avoid;
-  }
-
-  /* Utility classes that the Admin Designer may toggle. */
-  body.printing-individual #printView .print-no-border *,
-  body.printing-aggregate #aggregateReport .print-no-border * {
-    border: 0 !important;
-  }
-  body.printing-individual #printView .print-compact td,
-  body.printing-individual #printView .print-compact th,
-  body.printing-aggregate #aggregateReport .print-compact td,
-  body.printing-aggregate #aggregateReport .print-compact th {
-    padding: 2px 3px !important;
-  }
-  body.printing-individual #printView .print-repeat-header thead,
-  body.printing-aggregate #aggregateReport .print-repeat-header thead {
-    display: table-header-group !important;
-  }
-
-  /* Avoid forcing every descendant to display:block: it breaks table layout. */
-  body.printing-individual #printView,
-  body.printing-aggregate #aggregateReport {
-    contain: none !important;
-    transform: none !important;
-  }
-}
-
-/* ---------- Screen-only visibility ---------- */
-@media screen {
-  body.printing-individual #printView,
-  body.printing-aggregate #aggregateReport {
-    display: block;
-  }
-}
