@@ -16,13 +16,12 @@ body {
   font-size: 15px;
 }
 
-/* গুরুত্বপূর্ণ: .hidden ক্লাসটি অবশ্যই থাকতে হবে, নইলে সব প্যানেল একসাথে দেখাবে */
 .hidden {
   display: none !important;
 }
 
 header {
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto 16px auto;
   background: #0f766e;
   color: #ffffff;
@@ -43,7 +42,7 @@ header p {
 }
 
 main {
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
@@ -84,7 +83,6 @@ main {
   font-size: 13.5px;
 }
 
-/* নেভিগেশন ট্যাব */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -118,10 +116,9 @@ main {
   color: #ffffff;
 }
 
-/* গ্রিড এবং ফর্ম ফিল্ড */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 14px;
   margin-bottom: 14px;
 }
@@ -159,12 +156,12 @@ main {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
-/* বাটন ও অ্যাকশন বার */
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
+  margin-bottom: 10px;
 }
 
 button {
@@ -191,32 +188,46 @@ button.secondary {
   background: #0284c7;
 }
 
-/* ফর্ম ডিজাইনার বক্স */
-.builder-order {
-  border: 1px dashed #cbd5e1;
+button.danger {
+  background: #dc2626;
+}
+
+.builder-order,
+.aggregate-panel {
+  border: 1px solid #cbd5e1;
   background: #f8fafc;
   padding: 14px;
   border-radius: 8px;
   margin-bottom: 16px;
 }
 
-.aggregate-panel {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  padding: 16px;
-  border-radius: 8px;
-  margin-bottom: 18px;
+.builder-order-list {
+  min-height: 48px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  margin-top: 8px;
 }
 
-/* মোবাইল রেসপন্সিভ */
-@media (max-width: 640px) {
-  body {
-    padding: 8px;
-  }
-  header, .panel {
-    padding: 14px;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
+#reports table,
+#managedUsers table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  background: #ffffff;
+}
+
+#reports th, #reports td,
+#managedUsers th, #managedUsers td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+#reports th,
+#managedUsers th {
+  background: #f1f5f9;
+  font-weight: 700;
 }
