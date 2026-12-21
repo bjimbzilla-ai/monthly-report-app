@@ -1,7 +1,15 @@
 /* ==========================================================
    MAIN APPLICATION STYLESHEET (css/style.css)
    ========================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap");
 
+:root{--ink:#172b4d;--muted:#667085;--line:#d8dee9;--bg:#f3f6fa;--brand:#155eef}
+
+*{box-sizing:border-box;font-family:"Tiro Bangla",serif}
+
+1&display=swap");
+
+body{margin:0;background:var(--bg);color:#1d2939;font-family:"Tiro Bangla",serif}
 * {
   box-sizing: border-box;
 }
