@@ -794,7 +794,8 @@ async function generateAggregateReport(){
   return d.report_level===sourceLevel&&reportYear(r)===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
  });
  const numericFields=S.filter(it=>['integer','decimal'].includes(String(it.type).split(' ')[0])&&it.name);
- const totals=numericFields.map(it=>({name:it.name,label:clean(it.label)||it.name,value:selected.reduce((sum,r)=>{const raw=(r.data||{})[it.name];if(raw===undefined||raw===null||String(raw).trim()==='')return sum;const n=Number(raw);return sum+(Number.isFinite(n)?n:0);},0)}));
+ const grpOf=(()=>{const m=new Map(),st=[];S.forEach(it=>{const t=String(it.type||'').split(' ')[0];if(t==='begin_group'){st.push(clean(it.label)||'');return;}if(t==='end_group'){st.pop();return;}if(it.name)m.set(it.name,st[st.length-1]||'');});return m;})();
+ const totals=numericFields.map(it=>({name:it.name,group:grpOf.get(it.name)||'',label:clean(it.label)||it.name,value:selected.reduce((sum,r)=>{const raw=(r.data||{})[it.name];if(raw===undefined||raw===null||String(raw).trim()==='')return sum;const n=Number(raw);return sum+(Number.isFinite(n)?n:0);},0)}));
  const area=level==='zila'?'সম্পূর্ণ জেলা':[
   aggLabel('upozila_list',$('aggUpazila').value),
   ['pouro','union','ward','unit'].includes(level)?aggLabel('union_list',$('aggUnion').value):'',
@@ -806,7 +807,7 @@ async function generateAggregateReport(){
  $('aggregateReport').classList.remove('hidden');
  $('aggregateReport').innerHTML=`<h2 class="aggregate-title">${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h2><h3 class="aggregate-subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'সমন্বিত মাসিক/পর্যায়ভিত্তিক রিপোর্ট')}</h3><h3>${escapeHtml(area)}</h3>
  <div class="report-meta">${escapeHtml(levelLabel)} · ${year} · ${escapeHtml(period)}<br>অন্তর্ভুক্ত ইউনিট পর্যায়ের রিপোর্ট: ${selected.length}টি</div>
- ${totals.length?`<table><thead><tr><th style="width:60px">ক্রম</th><th>বিবরণ</th><th style="width:130px">মোট</th></tr></thead><tbody>${totals.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.label.replace(/\\*/g,''))}</td><td>${x.value.toLocaleString('bn-BD')}</td></tr>`).join('')}</tbody></table>`:'<p style="text-align:center">নির্বাচিত সময় ও এলাকার জন্য কোনো ইউনিট পর্যায়ের জমাকৃত রিপোর্ট পাওয়া যায়নি।</p>'}
+ ${totals.length?`<table class="no-serial"><colgroup><col style="width:75%"><col></colgroup><thead><tr><th>বিবরণ</th><th>মোট</th></tr></thead><tbody>${totals.map((x,i)=>(x.group&&x.group!==(totals[i-1]||{}).group?`<tr class="group-row"><th colspan="2">${escapeHtml(x.group)}</th></tr>`:'')+`<tr><td>${escapeHtml(x.label.replace(/\\*/g,''))}</td><td>${x.value.toLocaleString('bn-BD')}</td></tr>`).join('')}</tbody></table>`:'<p style="text-align:center">নির্বাচিত সময় ও এলাকার জন্য কোনো ইউনিট পর্যায়ের জমাকৃত রিপোর্ট পাওয়া যায়নি।</p>'}
  <p style="margin-top:18px;font-size:10pt">প্রস্তুতের তারিখ: ${new Date().toLocaleDateString('bn-BD')} · উৎস: জমাকৃত ইউনিট পর্যায়ের রিপোর্টসমূহ</p>`;
  $('aggStatus').textContent=`${selected.length}টি ইউনিট রিপোর্ট থেকে হিসাব সম্পন্ন হয়েছে।`;
 }
@@ -839,7 +840,7 @@ function printAggregateReport(){
  ${reportDesignCss()}
  p{margin-top:16px}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
- </style></head><body>${printableAggregate}
+ </style><link rel="stylesheet" href="${new URL('print.css',location.href).href}"></head><body class="print-popup">${printableAggregate}
  <script>
  window.addEventListener('load',function(){
   const doPrint=function(){setTimeout(function(){window.focus();window.print();},450);};
@@ -906,13 +907,8 @@ function printReportStandalone(){
    placement.set(name,zone);
   }
  }
- const rows=sections.flatMap(sec=>sec.rows);
- const zoneTitles={header:'রিপোর্টের শিরোনাম ও পরিচিতি',main:'মূল রিপোর্ট',side:'অতিরিক্ত তথ্য',footer:'মন্তব্য ও সমাপনী তথ্য'};
- const sectionsHtml=['header','main','side','footer'].map(zone=>{
-  const picked=rows.filter(row=>(placement.get(row[2])||'main')===zone);
-  if(!picked.length)return '';
-  return `<section class="print-section"><h2>${zoneTitles[zone]}</h2><table><thead><tr><th style="width:7%">ক্রম</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${picked.map((row,i)=>`<tr><td>${(i+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`;
- }).join('');
+ /* গ্রুপের নামই হেডার; ক্রমিক নং নেই */
+ const sectionsHtml=sections.map(sec=>`<section class="print-section"><table class="no-serial"><colgroup><col style="width:68%"><col></colgroup><thead><tr><th colspan="2" class="group-head">${escapeHtml(sec.title)}</th></tr></thead><tbody>${sec.rows.map(row=>`<tr><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`).join('');
  const sheet=`<article class="print-sheet">
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <h1>${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div>
@@ -947,7 +943,7 @@ function printReportStandalone(){
  .empty-report{border:1px solid #b45309;background:#fffbeb;padding:10px}
  ${reportDesignCss()}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
- </style></head><body>${printableSheet}<script>
+ </style><link rel="stylesheet" href="${new URL('print.css',location.href).href}"></head><body class="print-popup">${printableSheet}<script>
  window.addEventListener('load',function(){
    const doPrint=function(){setTimeout(function(){window.focus();window.print();},450);};
    if(document.fonts && document.fonts.ready){document.fonts.ready.then(doPrint).catch(doPrint);}
@@ -969,7 +965,7 @@ async function viewReport(id){
  const layout=PRINT_LAYOUT[d.report_level]||{};const fieldLabels=new Map(printableItems().map(it=>[clean(it.label)||it.name,it.name]));
  const placement=new Map();for(const zone of ['header','main','side','footer'])for(const name of (layout[zone]||[]))placement.set(name,zone);
  const allRows=sections.flatMap(sec=>sec.rows);const zoneTitles={header:'রিপোর্টের শিরোনাম ও পরিচিতি',main:'মূল রিপোর্ট',side:'অতিরিক্ত তথ্য',footer:'মন্তব্য ও সমাপনী তথ্য'};
- const htmlSections=['header','main','side','footer'].map(zone=>{const rows=allRows.filter(row=>(placement.get(row[2])||'main')===zone);if(!rows.length)return '';return `<section class="print-section"><h2>${zoneTitles[zone]}</h2><table><thead><tr><th style="width:7%">ক্র.</th><th>বিবরণ</th><th style="width:35%">প্রাপ্ত তথ্য</th></tr></thead><tbody>${rows.map((row,j)=>`<tr><td style="text-align:center">${(j+1).toLocaleString('bn-BD')}</td><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`;}).join('');
+ const htmlSections=sections.map(sec=>`<section class="print-section"><table class="no-serial"><colgroup><col style="width:68%"><col></colgroup><thead><tr><th colspan="2" class="group-head">${escapeHtml(sec.title)}</th></tr></thead><tbody>${sec.rows.map(row=>`<tr><td>${escapeHtml(row[0])}</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</tbody></table></section>`).join('');
  $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="printReportStandalone()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">ফিরে যান</button></div>`;
  $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');
  const pv=$('printView');
