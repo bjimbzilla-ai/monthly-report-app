@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>মাসিক রিপোর্ট ব্যবস্থাপনা</title>
- <link rel="stylesheet" href="https://unpkg.com">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="print.css">
+</head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
 <section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">প্রশাসক-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button><button class="tab hidden" id="builderTab" onclick="showTab('builder')">ফর্ম ডিজাইন</button><button class="tab hidden" id="printSettingsTab" onclick="showTab('printSettings')">প্রিন্ট সেটিংস</button><button class="tab hidden" id="reportDesignerTab" onclick="showTab('reportDesigner')">রিপোর্ট ডিজাইনার</button></div>
@@ -150,25 +151,7 @@
 <div id="printSettingsPanel" class="panel hidden">
 <h2>প্রিন্ট সেটিংস — Admin</h2>
 <div class="note">প্রতিটি সাংগঠনিক স্তরের জন্য প্রিন্টে দেখানো ফিল্ড নির্বাচন করুন। ফিল্ডগুলোকে টেনে বিভিন্ন জায়গায় (হেডার, মূল অংশ, পাশের তথ্য, ফুটার) বসান। সংরক্ষণের পর ঐ স্তরের রিপোর্টে এই বিন্যাস ব্যবহার হবে।</div>
-<div class="field" style="max-width:360px"><label>সাংগঠনিক স্তর</label><select id="printConfigLevel" onchange="loadAdminPrintSettings();renderPrintLayoutEditor()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
-<div class="panel" style="background:#f8fafc;margin:12px 0;border:1px solid #cbd5e1">
- <h3>এই সাংগঠনিক স্তরের আলাদা প্রিন্ট ডিজাইন</h3><p class="muted">উপরের স্তর নির্বাচন করে আলাদা কাগজ, দিক, কলাম, ফন্ট, মার্জিন ও বর্ডার নির্ধারণ করুন। প্রতিটি স্তরের ডিজাইন আলাদাভাবে সংরক্ষিত হবে।</p>
- <div class="grid">
-  <div class="field"><label for="pdPaper">কাগজের আকার</label><select id="pdPaper"><option value="A4">A4</option><option value="Legal">Legal</option><option value="Letter">Letter</option></select></div>
-  <div class="field"><label for="pdOrientation">পৃষ্ঠার দিক</label><select id="pdOrientation"><option value="portrait">Portrait — লম্বালম্বি</option><option value="landscape">Landscape — আড়াআড়ি</option></select></div>
-  <div class="field"><label for="pdColumns">পাশাপাশি কলাম</label><select id="pdColumns"><option value="1">১ কলাম</option><option value="2">২ কলাম</option><option value="3">৩ কলাম</option></select></div>
-  <div class="field"><label for="pdLayout">ঘরের ঘনত্ব</label><select id="pdLayout"><option value="compact">Compact — বেশি তথ্য</option><option value="normal">Normal</option><option value="comfortable">Comfortable — বেশি ফাঁকা</option></select></div>
-  <div class="field"><label for="pdFont">ফন্ট সাইজ (pt)</label><input id="pdFont" type="number" min="7" max="16" step="0.5" value="9.5"></div>
-  <div class="field"><label for="pdMargin">চারপাশের মার্জিন (মিমি)</label><input id="pdMargin" type="number" min="3" max="25" step="1" value="12"></div>
-  <div class="field"><label for="pdCellPadding">ঘরের ভেতরের ফাঁকা (px)</label><input id="pdCellPadding" type="number" min="1" max="12" value="3"></div>
-  <div class="field"><label for="pdBorder">বর্ডার</label><select id="pdBorder"><option value="grid">সম্পূর্ণ বর্ডার</option><option value="light">হালকা বর্ডার</option><option value="minimal">শুধু নিচের রেখা</option><option value="none">বর্ডার ছাড়া</option></select></div>
-  <div class="field"><label for="pdBorderWidth">বর্ডারের পুরুত্ব (pt)</label><input id="pdBorderWidth" type="number" min="0" max="2" step="0.1" value="0.6"></div>
-  <div class="field"><label for="pdAlignment">শিরোনামের অবস্থান</label><select id="pdAlignment"><option value="center">মাঝখানে</option><option value="left">বামে</option></select></div>
- </div>
- <div class="actions"><button type="button" onclick="previewAdminPrintSettings()">সেটিংসের প্রিভিউ</button><button type="button" class="primary" onclick="saveAdminPrintSettings()">এই প্রিন্ট ডিজাইন সংরক্ষণ</button><button type="button" onclick="resetAdminPrintSettings()">ডিফল্টে ফিরুন</button></div>
- <div id="pdPreview" class="print-designer-preview" style="display:none;margin-top:12px"></div>
- <p id="pdMessage" class="muted">নির্বাচিত স্তরের ডিজাইন Supabase-এর form_config-এ আলাদাভাবে সংরক্ষিত হবে এবং সেই স্তরের রিপোর্টে প্রয়োগ হবে।</p>
-</div>
+<div class="field" style="max-width:360px"><label>সাংগঠনিক স্তর</label><select id="printConfigLevel" onchange="renderPrintLayoutEditor()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
 <div class="actions"><button type="button" onclick="setAllPrintFields(true)">সব ফিল্ড দেখান</button><button type="button" onclick="setAllPrintFields(false)">সব ফিল্ড বাদ দিন</button><button type="button" class="primary" onclick="savePrintSettings()">প্রিন্ট সেটিংস সংরক্ষণ</button></div>
 <div class="print-layout-grid">
  <section class="print-dropzone" data-zone="header"><h3>১. হেডার / শিরোনাম</h3><p class="muted">রিপোর্টের শুরুতে দেখাবে</p><div class="print-zone-items" id="printZoneHeader"></div></section>
@@ -364,8 +347,7 @@ const ORIGINAL_FORM=JSON.parse(JSON.stringify(DB));
 let builderSelectedName='';
 let PRINT_CONFIG={};
 let PRINT_LAYOUT={};
-let PRINT_DESIGN={title:'জেলা/মহানগর সংগঠনের',subtitle:'মাসিক সাংগঠনিক রিপোর্ট',fontSize:11,margin:12,tableStyle:'grid',alignment:'center',paper:'A4',orientation:'portrait',columns:1,layout:'normal',cellPadding:3,borderWidth:0.6};
-let PRINT_DESIGNS={}; // সাংগঠনিক স্তরভিত্তিক আলাদা প্রিন্ট ডিজাইন
+let PRINT_DESIGN={title:'জেলা/মহানগর সংগঠনের',subtitle:'মাসিক সাংগঠনিক রিপোর্ট',fontSize:11,margin:12,tableStyle:'grid',alignment:'center'};
 let printDragName=null;
 async function loadFormConfig(){
  const {data,error}=await sb.from('form_config').select('config').eq('id',1).maybeSingle();
@@ -373,7 +355,7 @@ async function loadFormConfig(){
  if(data?.config?.survey&&data?.config?.choices){
    DB.survey=data.config.survey;DB.choices=data.config.choices;S=DB.survey;C=DB.choices;
  }
- PRINT_CONFIG=data?.config?.print_config||{};PRINT_LAYOUT=data?.config?.print_layout||{};PRINT_DESIGN={...PRINT_DESIGN,...(data?.config?.print_design||{})};PRINT_DESIGNS=data?.config?.print_designs||{};
+ PRINT_CONFIG=data?.config?.print_config||{};PRINT_LAYOUT=data?.config?.print_layout||{};PRINT_DESIGN={...PRINT_DESIGN,...(data?.config?.print_design||{})};
 }
 function addBuilderField(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin নতুন আইটেম যোগ করতে পারবেন।');return;}
@@ -519,37 +501,8 @@ function loadReportDesignerFields(){
  $('designFontSize').value=String(PRINT_DESIGN.fontSize??11);$('designMargin').value=String(PRINT_DESIGN.margin??12);
  $('designTableStyle').value=PRINT_DESIGN.tableStyle||'grid';$('designAlignment').value=PRINT_DESIGN.alignment||'center';
 }
-function loadAdminPrintSettings(){
- const lv=$('printConfigLevel')?.value||'zila';
- const d={...PRINT_DESIGN,...(PRINT_DESIGNS[lv]||{})};
- $('pdPaper').value=d.paper||'A4';$('pdOrientation').value=d.orientation||'portrait';
- $('pdColumns').value=String(d.columns||1);$('pdLayout').value=d.layout||'normal';
- $('pdFont').value=String(d.printFontSize||d.fontSize||9.5);$('pdMargin').value=String(d.margin||12);
- $('pdCellPadding').value=String(d.cellPadding??3);$('pdBorder').value=d.tableStyle||'grid';
- $('pdBorderWidth').value=String(d.borderWidth??0.6);$('pdAlignment').value=d.alignment||'center';
-}
-function readAdminPrintSettings(){
- PRINT_DESIGN={...PRINT_DESIGN,paper:$('pdPaper').value,orientation:$('pdOrientation').value,
-  columns:Math.max(1,Math.min(3,Number($('pdColumns').value)||1)),layout:$('pdLayout').value,
-  printFontSize:Math.max(7,Math.min(16,Number($('pdFont').value)||9.5)),
-  fontSize:Math.max(7,Math.min(16,Number($('pdFont').value)||9.5)),
-  margin:Math.max(3,Math.min(25,Number($('pdMargin').value)||12)),
-  cellPadding:Math.max(1,Math.min(12,Number($('pdCellPadding').value)||3)),
-  tableStyle:$('pdBorder').value,borderWidth:Math.max(0,Math.min(2,Number($('pdBorderWidth').value)||0)),
-  alignment:$('pdAlignment').value};
-}
-function adminPrintCss(design=PRINT_DESIGN){
- const d=design||{},n=Number(d.columns)||1,p=Number(d.cellPadding)||3,bw=Number(d.borderWidth??.6);
- const border=d.tableStyle==='none'?'border:0':d.tableStyle==='minimal'?`border:0;border-bottom:${bw}pt solid #777`:d.tableStyle==='light'?`border:${Math.max(.3,bw*.6)}pt solid #aaa`:`border:${bw}pt solid #555`;
- const size=d.paper||'A4',orientation=d.orientation||'portrait',margin=Number(d.margin)||12;
- const density=d.layout==='compact'?'.print-section{margin:4mm 0}.print-sheet th,.print-sheet td{padding:1px 3px}':d.layout==='comfortable'?'.print-section{margin:12mm 0}.print-sheet th,.print-sheet td{padding:5px 7px}':'';
- return `@page{size:${size} ${orientation};margin:${margin}mm}body{font-size:${Number(d.printFontSize||d.fontSize)||9.5}pt}.print-sheet h1,.print-sheet .subtitle,.bismillah,.report-meta,.aggregate-title,.aggregate-subtitle{text-align:${d.alignment||'center'}}.print-sheet th,.print-sheet td{${border};padding:${p}px ${p+2}px;font-size:${Number(d.printFontSize||d.fontSize)||9.5}pt}.print-sheet tbody{display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:3mm 4mm}.print-sheet tbody tr{display:grid;grid-template-columns:8% minmax(0,1fr) 35%;break-inside:avoid;border:${bw}pt solid #aaa}.print-sheet tbody td{border:0;border-bottom:${border.includes('border-bottom')?`${bw}pt solid #777`:'0'};min-width:0;overflow-wrap:anywhere}${density}`;
-}
-function previewAdminPrintSettings(){readAdminPrintSettings();const d=PRINT_DESIGN,box=$('pdPreview');box.style.display='block';box.style.maxWidth=d.orientation==='landscape'?'280mm':'190mm';box.innerHTML=`<div style="text-align:${d.alignment};font-size:${d.printFontSize}pt"><b>${escapeHtml(d.title||'মাসিক সাংগঠনিক রিপোর্ট')}</b><div>${escapeHtml(d.subtitle||'প্রিন্ট ডিজাইনের নমুনা')}</div></div><div style="display:grid;grid-template-columns:repeat(${d.columns},minmax(0,1fr));gap:8px;margin-top:12px">${Array.from({length:12},(_,i)=>`<div style="border:${d.tableStyle==='none'?'0':d.borderWidth+'pt solid #777'};padding:${d.cellPadding}px;font-size:${d.printFontSize}pt"><b>${(i+1).toLocaleString('bn-BD')}. নমুনা তথ্য</b><div>বিবরণ ও প্রাপ্ত মান: ০</div></div>`).join('')}</div><p style="font-size:9pt;margin-top:12px">${d.paper} · ${d.orientation} · ${d.margin} মিমি মার্জিন · ${d.columns} কলাম</p>`;}
-async function saveAdminPrintSettings(){if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}readAdminPrintSettings();const lv=$('printConfigLevel').value;PRINT_DESIGNS[lv]={...PRINT_DESIGN};await savePrintSettings();$('pdMessage').textContent=$('printConfigMsg').textContent;}
-function resetAdminPrintSettings(){PRINT_DESIGN={...PRINT_DESIGN,paper:'A4',orientation:'portrait',columns:1,layout:'normal',printFontSize:9.5,fontSize:9.5,margin:12,cellPadding:3,tableStyle:'grid',borderWidth:.6,alignment:'center'};loadAdminPrintSettings();$('pdPreview').style.display='none';$('pdMessage').textContent='ডিফল্ট সেটিংস লোড হয়েছে। স্থায়ী করতে সংরক্ষণ করুন।';}
 function readReportDesignerFields(){PRINT_DESIGN={...PRINT_DESIGN,title:$('designTitle').value.trim(),subtitle:$('designSubtitle').value.trim(),fontSize:Number($('designFontSize').value)||11,margin:Number($('designMargin').value)||12,tableStyle:$('designTableStyle').value,alignment:$('designAlignment').value};}
-function reportDesignCss(design=PRINT_DESIGN){return adminPrintCss(design);}
+function reportDesignCss(){const d=PRINT_DESIGN||{};const border=d.tableStyle==='minimal'?'border-bottom:1px solid #777;border-left:0;border-right:0;border-top:0':d.tableStyle==='light'?'border:1px solid #aaa':'border:1px solid #555';return `@page{size:A4 portrait;margin:${Number(d.margin)||12}mm}body{font-size:${Number(d.fontSize)||11}pt}.print-sheet h1,.print-sheet .subtitle,.bismillah,.report-meta,.aggregate-title,.aggregate-subtitle{text-align:${d.alignment||'center'}}th,td{${border}}`;}
 function previewReportDesign(){readReportDesignerFields();const d=PRINT_DESIGN;const box=$('designPreview');box.classList.remove('hidden');box.innerHTML=`<div style="font-size:${d.fontSize}pt;text-align:${d.alignment}"><div class="designer-preview-title">${escapeHtml(d.title||'রিপোর্টের শিরোনাম')}</div><div class="designer-preview-title" style="font-weight:normal">${escapeHtml(d.subtitle||'উপশিরোনাম')}</div></div><table class="designer-preview-table"><tr><th>ক্রম</th><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>১</td><td>নমুনা ফিল্ড</td><td>নমুনা তথ্য</td></tr><tr><td>২</td><td>শূন্য মান</td><td>০</td></tr><tr><td>৩</td><td>খালি ফিল্ড</td><td>—</td></tr></table><p style="font-size:10pt">A4 Portrait · মার্জিন ${d.margin} মিমি</p>`;}
 let grapesEditor=null;
 function defaultGrapesHtml(){return `<div class="report-page"><div class="report-brand"><h1>%%REPORT_TITLE%%</h1><p>%%REPORT_SUBTITLE%%</p></div><div class="report-content">%%REPORT_BODY%%</div><div class="report-bottom">মাসিক সাংগঠনিক রিপোর্ট · পৃষ্ঠা প্রিন্টের জন্য প্রস্তুত</div></div>`;}
@@ -574,9 +527,9 @@ function renderWithGrapesTemplate(bodyHtml){
  return `<style>${PRINT_DESIGN.gjsCss||''}</style>`+template.replaceAll('%%REPORT_TITLE%%',title).replaceAll('%%REPORT_SUBTITLE%%',subtitle).replaceAll('%%REPORT_BODY%%',bodyHtml);
 }
 function loadDefaultGrapesTemplate(){if(!grapesEditor)initGrapesDesigner();if(!grapesEditor)return;grapesEditor.setComponents(defaultGrapesHtml());grapesEditor.setStyle(defaultGrapesCss());$('grapesMsg').textContent='ডিফল্ট ডিজাইন লোড হয়েছে। সংরক্ষণ করলে সব রিপোর্টে প্রযোজ্য হবে।';}
-async function saveGrapesTemplate(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন সংরক্ষণ করতে পারবেন।');return;}initGrapesDesigner();if(!grapesEditor){$('grapesMsg').textContent='GrapeJS লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';return;}syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN,print_designs:PRINT_DESIGNS},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('grapesMsg').textContent='ডিজাইন Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('grapesMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'ড্র্যাগ-ড্রপ ডিজাইন সংরক্ষিত হয়েছে। এখন ব্যক্তিগত ও সমন্বিত সব রিপোর্টে ব্যবহৃত হবে।';}
+async function saveGrapesTemplate(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন সংরক্ষণ করতে পারবেন।');return;}initGrapesDesigner();if(!grapesEditor){$('grapesMsg').textContent='GrapeJS লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';return;}syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('grapesMsg').textContent='ডিজাইন Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('grapesMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'ড্র্যাগ-ড্রপ ডিজাইন সংরক্ষিত হয়েছে। এখন ব্যক্তিগত ও সমন্বিত সব রিপোর্টে ব্যবহৃত হবে।';}
 function previewGrapesTemplate(){initGrapesDesigner();if(!grapesEditor)return;syncGrapesDesign();const body='<div style="padding:12px"><h2>নমুনা রিপোর্ট</h2><table style="width:100%;border-collapse:collapse" border="1"><tr><th>ক্রম</th><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>১</td><td>নমুনা ফিল্ড</td><td>০</td></tr><tr><td>২</td><td>খালি ফিল্ড</td><td>—</td></tr></table></div>';const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন।');return;}w.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>ডিজাইন প্রিভিউ</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:serif}'+(PRINT_DESIGN.gjsCss||'')+'</style><body>'+renderWithGrapesTemplate(body)+'</body></html>');w.document.close();}
-async function saveReportDesign(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন পরিবর্তন করতে পারবেন।');return;}readReportDesignerFields();syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN,print_designs:PRINT_DESIGNS},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('designMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('designMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'রিপোর্ট ডিজাইন সংরক্ষিত হয়েছে। এখন সব রিপোর্টে এই নকশা ব্যবহার হবে।';}
+async function saveReportDesign(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন পরিবর্তন করতে পারবেন।');return;}readReportDesignerFields();syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('designMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('designMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'রিপোর্ট ডিজাইন সংরক্ষিত হয়েছে। এখন সব রিপোর্টে এই নকশা ব্যবহার হবে।';}
 function resetReportDesign(){PRINT_DESIGN={title:'জেলা/মহানগর সংগঠনের',subtitle:'মাসিক সাংগঠনিক রিপোর্ট',fontSize:11,margin:12,tableStyle:'grid',alignment:'center'};loadReportDesignerFields();$('designPreview').classList.add('hidden');$('designMsg').textContent='ডিফল্ট নকশা লোড হয়েছে। স্থায়ী করতে “ডিজাইন সংরক্ষণ করুন” চাপুন।';}
 
 function defaultPrintFields(){const names=printableItems().map(x=>x.name);PRINT_LEVELS.forEach(([lv])=>{if(!Array.isArray(PRINT_CONFIG[lv]))PRINT_CONFIG[lv]=names.slice();if(!PRINT_LAYOUT[lv])PRINT_LAYOUT[lv]={header:[],main:names.slice(),side:[],footer:[]};});}
@@ -598,11 +551,11 @@ function renderPrintLayoutEditor(){
 function togglePrintField(name,checked){const lv=$('printConfigLevel').value;const set=new Set(PRINT_CONFIG[lv]||[]);checked?set.add(name):set.delete(name);PRINT_CONFIG[lv]=Array.from(set);markPrintDraft();}
 function setAllPrintFields(show){const lv=$('printConfigLevel').value;PRINT_CONFIG[lv]=show?printableItems().map(x=>x.name):[];renderPrintLayoutEditor();markPrintDraft();}
 function markPrintDraft(){$('printConfigMsg').textContent='পরিবর্তন খসড়ায় রাখা হয়েছে। “প্রিন্ট সেটিংস সংরক্ষণ” চাপুন।';}
-async function savePrintSettings(){if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN,print_designs:PRINT_DESIGNS},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('printConfigMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('printConfigMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'প্রিন্ট সেটিংস সংরক্ষিত হয়েছে।';}
+async function savePrintSettings(){if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('printConfigMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('printConfigMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'প্রিন্ট সেটিংস সংরক্ষিত হয়েছে।';}
 async function publishFormConfig(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}
  $('builderMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';
- defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN,print_designs:PRINT_DESIGNS},updated_at:new Date().toISOString(),updated_by:currentUser.id};
+ defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};
  const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});
  if(error){$('builderMsg').textContent='সংরক্ষণ হয়নি: '+error.message+'। আগে form-config-setup-correct.sql ফাইলটি Supabase SQL Editor-এ রান করুন।';return;}
  DB.survey=S;DB.choices=C;$('builderMsg').textContent='ফর্ম ডিজাইন সফলভাবে সংরক্ষিত ও প্রকাশিত হয়েছে।';
@@ -717,7 +670,7 @@ function restoreFormDefaults(){
  builderSelectedName='';renderBuilderList();renderForm();applyProfileScope();$('builderMsg').textContent='মূল Excel ফরমে ফিরেছে। স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 
-function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printSettingsPanel').classList.toggle('hidden',tab!=='printSettings');$('reportDesignerPanel').classList.toggle('hidden',tab!=='reportDesigner');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');$('printSettingsTab').classList.toggle('active',tab==='printSettings');$('reportDesignerTab').classList.toggle('active',tab==='reportDesigner');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList();if(tab==='printSettings'){loadAdminPrintSettings();renderPrintLayoutEditor();}if(tab==='reportDesigner'){loadReportDesignerFields();setTimeout(initGrapesDesigner,80)}}
+function showTab(tab){document.body.classList.remove('printing-individual','printing-aggregate');$('formPanel').classList.toggle('hidden',tab!=='form');$('listPanel').classList.toggle('hidden',tab!=='list');$('usersPanel').classList.toggle('hidden',tab!=='users');$('builderPanel').classList.toggle('hidden',tab!=='builder');$('printSettingsPanel').classList.toggle('hidden',tab!=='printSettings');$('reportDesignerPanel').classList.toggle('hidden',tab!=='reportDesigner');$('printView').classList.add('hidden');$('newTab').classList.toggle('active',tab==='form');$('listTab').classList.toggle('active',tab==='list');$('usersTab').classList.toggle('active',tab==='users');$('builderTab').classList.toggle('active',tab==='builder');$('printSettingsTab').classList.toggle('active',tab==='printSettings');$('reportDesignerTab').classList.toggle('active',tab==='reportDesigner');if(tab==='list')renderReports();if(tab==='users')loadManagedUsers();if(tab==='builder')renderBuilderList();if(tab==='printSettings')renderPrintLayoutEditor();if(tab==='reportDesigner'){loadReportDesignerFields();setTimeout(initGrapesDesigner,80)}}
 function reportLabel(n,v){let it=S.find(x=>x.name===n);if(!it||!v)return v;let list=(it.type.split(' ')[1]||'').trim();return labelFor(list,v)}
 function reportAreaKey(d){return JSON.stringify([d.upozila||'',d.union||'',d.word||'',d.unit||'']);}
 function reportAreaLabel(d){return [labelFor('upozila_list',d.upozila),labelFor('union_list',d.union),labelFor('ward_list',d.word),labelFor('village_list',d.unit)].filter(Boolean).join(' › ')||'এলাকা উল্লেখ নেই';}
@@ -915,7 +868,6 @@ function printReportStandalone(){
  const r=currentPrint;
  if(!r || !r.data){alert('রিপোর্টের ডেটা পাওয়া যায়নি। রিপোর্টটি আবার খুলুন।');return;}
  const d=r.data||{};
- const activePrintDesign={...PRINT_DESIGN,...(PRINT_DESIGNS[d.report_level]||{})};
  /* Rebuild the printable report from the fetched Supabase row.
     Do not depend on the hidden/moved #printView DOM node. */
  const meta=[
@@ -947,7 +899,7 @@ function printReportStandalone(){
  }).join('');
  const sheet=`<article class="print-sheet">
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-  <h1>${escapeHtml(activePrintDesign.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(activePrintDesign.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div>
+  <h1>${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div>
   <div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>
   ${sectionsHtml || '<p class="empty-report">এই রিপোর্টে প্রিন্ট করার মতো কোনো নির্বাচিত ফিল্ড পাওয়া যায়নি। Admin → প্রিন্ট সেটিংস থেকে ফিল্ড নির্বাচন করুন।</p>'}
   <h2>মন্তব্য ও স্বাক্ষর</h2>
@@ -962,7 +914,7 @@ function printReportStandalone(){
  @page{size:A4 portrait;margin:12mm}
  *{box-sizing:border-box}
  html,body{margin:0;padding:0;background:#fff!important;color:#111!important}
- body{font-family:"Tiro Bangla","Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:9.5pt;line-height:1.4;padding:0}
+ body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:11pt;line-height:1.45;padding:0}
  .print-sheet{display:block!important;visibility:visible!important;width:100%!important;color:#111!important;background:#fff!important}
  .bismillah{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:5px}
  h1{text-align:center;font-size:18pt;margin:4px 0}
@@ -977,7 +929,7 @@ function printReportStandalone(){
  th{background:#edf0f4;text-align:center}
  .signature{display:flex;justify-content:space-between;gap:12px;margin-top:38px;font-size:10pt}
  .empty-report{border:1px solid #b45309;background:#fffbeb;padding:10px}
- ${reportDesignCss(activePrintDesign)}
+ ${reportDesignCss()}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body>${printableSheet}<script>
  window.addEventListener('load',function(){
@@ -1023,7 +975,41 @@ function userScopeChanged(){
 }
 function buildUserScope(){const role=$('uRole').value;if(role==='admin')return {};const level=$('uLevel').value;let sc={};if(role==='reporter'&&level)sc.report_level=level;if($('uDivision').value)sc.bibhag_name=$('uDivision').value;if($('uUpazila').value)sc.upozila=$('uUpazila').value;if($('uUnion').value)sc.union=$('uUnion').value;if($('uWard').value)sc.word=$('uWard').value;if(role==='reporter'&&level==='unit'&&$('uUnit').value)sc.unit=$('uUnit').value;return sc;}
 function clearUserForm(){editingUserId=null;['uName','uEmail','uPassword'].forEach(id=>$(id).value='');$('uEmail').readOnly=false;$('uRole').value='reporter';['uLevel','uDivision','uUpazila','uUnion','uWard','uUnit'].forEach(id=>$(id).value='');userScopeChanged();userRoleChanged();$('userMsg').textContent='';}
-async function callUserFunction(body){const {data,error}=await sb.functions.invoke('manage-user',{body});if(error)throw error; if(data?.error)throw new Error(data.error);return data;}
+async function callUserFunction(body) {
+  const { data, error } = await sb.functions.invoke(
+    'manage_user',
+    { body }
+  );
+
+  if (error) {
+    let details = '';
+
+    try {
+      if (error.context) {
+        const response = error.context.clone
+          ? error.context.clone()
+          : error.context;
+
+        details = await response.text();
+
+        try {
+          const parsed = JSON.parse(details);
+          details = JSON.stringify(parsed, null, 2);
+        } catch (_) {}
+      }
+    } catch (_) {}
+
+    throw new Error(
+      details || error.message || 'Edge Function-এ সমস্যা হয়েছে।'
+    );
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
 async function saveManagedUser(){
  const name=$('uName').value.trim(),email=$('uEmail').value.trim(),password=$('uPassword').value,role=$('uRole').value;
  if(!name||(!editingUserId&&!email)||(!editingUserId&&password.length<8)){ $('userMsg').textContent='নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।';return; }
