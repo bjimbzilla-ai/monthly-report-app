@@ -4,7 +4,7 @@
   @bottom-right { content: "ফরম নং ০৯"; font-size: 9pt; } }
 
 .print-window { margin: 0; background: #fff; color: #000; line-height: 1.25;
-  font-family: "SolaimanLipi", "Kalpurush", "Noto Serif Bengali", serif; font-size: 10pt; }
+  font-family: "Tiro Bangla", "SolaimanLipi", "Kalpurush", "Noto Serif Bengali", serif; font-size: 10pt; }
 .print-sheet, #aggregateReport { color: #000; background: #fff; }
 .print-sheet *, #aggregateReport * { box-sizing: border-box; }
 
