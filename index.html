@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="print.css"></head><body>
 <header><h1>মাসিক রিপোর্ট ব্যবস্থাপনা</h1><p>স্তর ও বিভাগভিত্তিক রিপোর্ট জমা, সংরক্ষণ, পুনরায় দেখা এবং A4 প্রিন্ট/PDF</p></header>
 <main>
-<section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">প্রশাসক-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="if(editing)resetForm();showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button><button class="tab hidden" id="builderTab" onclick="showTab('builder')">ফর্ম ডিজাইন</button><button class="tab hidden" id="printSettingsTab" onclick="showTab('printSettings')">প্রিন্ট সেটিংস</button><button class="tab hidden" style="display:none!important" id="reportDesignerTab" onclick="showTab('reportDesigner')">রিপোর্ট ডিজাইনার</button></div>
+<section id="loginPanel" class="panel" style="max-width:480px;margin:28px auto"><h2>নিরাপদ লগইন</h2><p class="muted">এডমিন-প্রদত্ত ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p><div class="field"><label>ইমেইল</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="primary" onclick="login()">লগইন</button></div><p id="loginError" class="muted"></p></section><div id="appArea" class="hidden"><div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="userInfo" class="muted"></span><button onclick="logout()">লগআউট</button></div><div class="tabs no-print"><button class="tab active" id="newTab" onclick="if(editing)resetForm();showTab('form')">নতুন রিপোর্ট</button><button class="tab" id="listTab" onclick="showTab('list')">জমাকৃত রিপোর্ট</button><button class="tab hidden" id="usersTab" onclick="showTab('users')">ব্যবহারকারী ব্যবস্থাপনা</button><button class="tab hidden" id="builderTab" onclick="showTab('builder')">ফর্ম ডিজাইন</button><button class="tab hidden" id="printSettingsTab" onclick="showTab('printSettings')">প্রিন্ট সেটিংস</button><button class="tab hidden" id="reportDesignerTab" onclick="showTab('reportDesigner')">রিপোর্ট ডিজাইনার</button></div>
 <div id="formPanel" class="panel">
-<h2 id="formTitle">নতুন রিপোর্ট জমা দিন</h2><div class="note">প্রথমে সাংগঠনিক স্তর ও বিভাগ নির্বাচন করুন। এরপর Excel ফরমের নির্ধারিত নিয়ম অনুযায়ী আপনার স্তরের প্রযোজ্য স্থান, বিভাগ ও রিপোর্টের ফিল্ডগুলো দেখানো হবে।</div>
+<h2 id="formTitle">নতুন রিপোর্ট জমা দিন</h2><div class="note">প্রথমে সাংগঠনিক স্তর ও বিভাগ নির্বাচন করুন। এরপর নির্ধারিত নিয়ম অনুযায়ী আপনার স্তরের প্রযোজ্য স্থান, বিভাগ ও রিপোর্টের ফিল্ডগুলো দেখানো হবে।</div>
 <div id="formFields"></div>
 <div class="actions"><button class="primary" id="saveBtn" onclick="saveReport()">রিপোর্ট জমা দিন</button><button onclick="resetForm()">ফর্ম পরিষ্কার</button></div>
 </div>
@@ -17,7 +17,6 @@
 <div class="aggregate-panel no-print">
  <h3>এলাকাভিত্তিক সমন্বিত রিপোর্ট</h3>
  <div class="grid">
-  <div class="field"><label>সংগঠনের ধরণ</label><select id="aggBibhag"><option value="">সকল</option></select></div>
   <div class="field"><label>রিপোর্টের স্তর</label><select id="aggLevel" onchange="aggregateLevelChanged()">
    <option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option>
   </select></div>
@@ -154,7 +153,12 @@
 <div class="note">প্রতিটি সাংগঠনিক স্তরের জন্য প্রিন্টে দেখানো ফিল্ড নির্বাচন করুন। ফিল্ডগুলোকে টেনে বিভিন্ন জায়গায় (হেডার, মূল অংশ, পাশের তথ্য, ফুটার) বসান। সংরক্ষণের পর ঐ স্তরের রিপোর্টে এই বিন্যাস ব্যবহার হবে।</div>
 <div class="field" style="max-width:360px"><label>সাংগঠনিক স্তর</label><select id="printConfigLevel" onchange="renderPrintLayoutEditor()"><option value="zila">জেলা</option><option value="upozila">উপজেলা</option><option value="pouro">পৌরসভা</option><option value="union">ইউনিয়ন</option><option value="ward">ওয়ার্ড</option><option value="unit">ইউনিট</option></select></div>
 <div class="actions"><button type="button" onclick="setAllPrintFields(true)">সব ফিল্ড দেখান</button><button type="button" onclick="setAllPrintFields(false)">সব ফিল্ড বাদ দিন</button><button type="button" class="primary" onclick="savePrintSettings()">প্রিন্ট সেটিংস সংরক্ষণ</button></div>
-<div id="printFieldList"></div><p id="printConfigMsg" class="muted"></p></div>
+<div class="print-layout-grid">
+ <section class="print-dropzone" data-zone="header"><h3>১. হেডার / শিরোনাম</h3><p class="muted">রিপোর্টের শুরুতে দেখাবে</p><div class="print-zone-items" id="printZoneHeader"></div></section>
+ <section class="print-dropzone" data-zone="main"><h3>২. মূল রিপোর্টের অংশ</h3><p class="muted">প্রধান তথ্য ও পরিসংখ্যান</p><div class="print-zone-items" id="printZoneMain"></div></section>
+ <section class="print-dropzone" data-zone="side"><h3>৩. পাশের তথ্য</h3><p class="muted">সংক্ষিপ্ত/সহায়ক তথ্য</p><div class="print-zone-items" id="printZoneSide"></div></section>
+ <section class="print-dropzone" data-zone="footer"><h3>৪. ফুটার / মন্তব্য ও স্বাক্ষর</h3><p class="muted">শেষে দেখাবে</p><div class="print-zone-items" id="printZoneFooter"></div></section>
+</div><p id="printConfigMsg" class="muted"></p></div>
 <div id="reportDesignerPanel" class="panel hidden">
 <h2>সহজ রিপোর্ট ডিজাইনার — সব রিপোর্টের জন্য</h2>
 <div class="note">এখানে একবার প্রিন্টের সাধারণ নকশা নির্ধারণ করলে ব্যক্তিগত ও সমন্বিত—সব রিপোর্টে একই ডিজাইন ব্যবহার হবে। পরিবর্তনগুলো Supabase-এ সংরক্ষিত থাকবে।</div>
@@ -182,8 +186,7 @@ const SUPABASE_URL="https://namjhjvrjmhvmuroypmy.supabase.co", SUPABASE_ANON_KEY
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let currentUser=null,currentProfile=null;
 async function login(){if(SUPABASE_URL.startsWith("YOUR_")||SUPABASE_ANON_KEY.startsWith("YOUR_")){$('loginError').textContent='index.html ফাইলে Supabase URL ও anon key বসান।';return;}const {error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});if(error){$('loginError').textContent=error.message;return;}await loadSession();}
 async function logout(){await sb.auth.signOut();location.reload();}
-async function loadSession(){const {data:{session}}=await sb.auth.getSession();if(!session){$('loginPanel').classList.remove('hidden');$('appArea').classList.add('hidden');return;}currentUser=session.user;const {data:prof,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();if(!error&&prof?.disabled){$('loginError').textContent='এই অ্যাকাউন্টটি নিষ্ক্রিয় করা আছে। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।';await sb.auth.signOut();return;}
-if(error||!prof){$('loginError').textContent='প্রোফাইল সেট করা নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।';await sb.auth.signOut();return;}currentProfile=prof;$('loginPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('userInfo').textContent=(prof.full_name||currentUser.email)+' · '+prof.role;$('usersTab').classList.toggle('hidden',prof.role!=='admin');$('builderTab').classList.toggle('hidden',prof.role!=='admin');$('printSettingsTab').classList.toggle('hidden',prof.role!=='admin');$('reportDesignerTab').classList.toggle('hidden',prof.role!=='admin');await loadFormConfig();initUserForm();renderForm();applyProfileScope();setPreviousMonthDefault();renderReports();}
+async function loadSession(){const {data:{session}}=await sb.auth.getSession();if(!session){$('loginPanel').classList.remove('hidden');$('appArea').classList.add('hidden');return;}currentUser=session.user;const {data:prof,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();if(error||!prof){$('loginError').textContent='প্রোফাইল সেট করা নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।';await sb.auth.signOut();return;}currentProfile=prof;$('loginPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('userInfo').textContent=(prof.full_name||currentUser.email)+' · '+prof.role;$('usersTab').classList.toggle('hidden',prof.role!=='admin');$('builderTab').classList.toggle('hidden',prof.role!=='admin');$('printSettingsTab').classList.toggle('hidden',prof.role!=='admin');$('reportDesignerTab').classList.toggle('hidden',prof.role!=='admin');await loadFormConfig();initUserForm();renderForm();applyProfileScope();setPreviousMonthDefault();renderReports();}
 function applyProfileScope(){const sc=currentProfile?.scope||{};Object.entries(sc).forEach(([k,v])=>{const el=document.querySelector('#formFields [name="'+k+'"]');if(el){el.value=v;el.disabled=true;}});
  ['upozila','union','word'].forEach(k=>{const it=S.find(x=>x.name===k),el=document.querySelector('#formFields [name="'+k+'"]');if(!it||!el||el.disabled)return;const old=el.value;el.innerHTML='<option value="">-- নির্বাচন করুন --</option>'+optionsFor(it).map(o=>`<option value="${escapeHtml(o.name)}">${escapeHtml(o.label)}</option>`).join('');el.value=old;});
  refreshSelects('union');applyRelevance();recalculateFields();schedulePreviousTotals();}
@@ -191,47 +194,7 @@ const DB={"survey":[{"type":"today","name":"today","label":"Survey date","hint":
 let S=DB.survey,C=DB.choices;let editing=null,editingCreated=null,currentPrint=null;
 // একই কোডের একাধিক প্রশ্ন থাকলে ডেটা মুছে যেত। শেষেরটির কোড অপরিবর্তিত রেখে (পুরোনো ডেটা যেটির) বাকিগুলোকে আলাদা কোড দেওয়া হয়।
 function dedupeSurvey(list){const used=new Set(list.map(x=>x.name)),seen=new Set();for(let i=list.length-1;i>=0;i--){const it=list[i],t=String(it.type||'').split(' ')[0];if(!it.name||t==='end_group'||t==='begin_group')continue;if(seen.has(it.name)){let k=2;while(used.has(it.name+'_'+k))k++;it.name=it.name+'_'+k;used.add(it.name);}seen.add(it.name);}return list;}
-const SPLIT_DEFAULT=['dawah_grp_1','dawah_grp_2','dawah_grp_3','dawah_grp_4','dawah_3_reached','dawah_3_associate'];
-function markGenderSplit(list){list.forEach(it=>{if(SPLIT_DEFAULT.includes(it.name)&&it.gender_split===undefined)it.gender_split=true;});return list;}
-markGenderSplit(S);
-function isFemaleBibhag(v){return /মহিলা/.test(String(labelFor('bibhag_list',v)||'').normalize('NFC'));}
-// পুরুষ রিপোর্টে: পুরুষ + মহিলা = মোট। মহিলা রিপোর্টে: শুধু মহিলা।
-function updateGenderFields(){
- const fem=isFemaleBibhag(getVal('bibhag_name'));
- S.filter(it=>it.gender_split).forEach(it=>{
-  const box=document.querySelector(`#formFields [data-field="${it.name}"] .gsplit`);if(!box)return;
-  const m=box.querySelector('[name$="__m"]'),f=box.querySelector('[name$="__f"]'),t=box.querySelector(`[name="${it.name}"]`);
-  box.querySelector('.gm').hidden=fem;box.querySelector('.gt').hidden=fem;
-  if(fem)m.value='';
-  const mv=m.value.trim(),fv=f.value.trim();
-  t.value=(mv===''&&fv==='')?'':String((Number(mv)||0)+(Number(fv)||0));
- });
-}
-function stemOf(code){return String(labelFor('bibhag_list',code)||'').normalize('NFC').replace(/[()]|পুরুষ|মহিলা/g,'').replace(/\s+/g,' ').trim();}
-// বিগত = আগের মাসগুলোর বৃদ্ধির যোগফল; বর্তমান = বিগত + চলতি মাসের বৃদ্ধি।
-function srcSum(src,get){return String(src).split(',').reduce((a,n)=>n[0]==='-'?a-(Number(get(n.slice(1)))||0):a+(Number(get(n))||0),0);}
-function linkTotals(list){
- const groups=[],stack=[];
- list.forEach((it,idx)=>{const t=String(it.type||'').split(' ')[0];
-  if(t==='begin_group'){stack.push({rows:new Map(),idx:[]});groups.push(stack[stack.length-1]);return;}
-  if(t==='end_group'){stack.pop();return;}
-  if(!stack.length||!['integer','previous_total','running_total'].includes(t)||!it.name||it.gender_split&&false)return;
-  const p=parseCell(it),g=stack[stack.length-1];
-  if(!g.rows.has(p.row))g.rows.set(p.row,{});const o=g.rows.get(p.row);(o[p.col]=o[p.col]||[]).push({it,idx});
- });
- const inserts=[];
- groups.forEach(g=>g.rows.forEach(o=>{
-  const incs=[...(o.inc||[]),...(o.incq||[]),...(o.inca||[])].map(x=>x.it.name),decs=[...(o.dec||[]),...(o.decq||[]),...(o.decs||[])].map(x=>'-'+x.it.name),past=o.past?.[0];
-  if(!past||!(incs.length||decs.length)||past.it.auto_off)return;
-  const srcs=incs.concat(decs);
-  past.it.type='previous_total';past.it.previous_total_source=srcs.join(',');past.it.auto_total=true;
-  const cur=o.cur?.[0];
-  if(cur){cur.it.type='running_total';cur.it.previous_total_source=srcs.join(',');cur.it.past_name=past.it.name;cur.it.auto_total=true;}
-  else if(!list.some(x=>x.name===past.it.name+'_cur'))inserts.push({idx:past.idx,item:{type:'running_total',name:past.it.name+'_cur',label:String(past.it.label).normalize('NFC').replace(/বিগত\s*(?:মাসের|সময়ের)\s*/,''),relevant:past.it.relevant||'',previous_total_source:srcs.join(','),past_name:past.it.name,auto_total:true}});
- }));
- inserts.sort((a,b)=>b.idx-a.idx).forEach(x=>list.splice(x.idx+1,0,x.item));
- return list;
-}
+dedupeSurvey(S);
 function reportYear(r){const d=new Date(r.created_at),mi=AGG_MONTHS.indexOf(r.data?.report_month);return d.getFullYear()-(mi>d.getMonth()?1:0);}
 function previousMonth(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d;}
 function localDate(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
@@ -267,7 +230,6 @@ function optionsFor(item){
 function fieldHTML(item){
  let n=item.name,lab=clean(item.label)||n,req=item.required?'required':'',t=item.type.split(' ')[0],input='';
  if(t==='note')return `<div class="note">${clean(item.label)}</div>`;
- if(t==='integer'&&item.gender_split)return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><div class="gsplit"><label class="gm">পুরুষ<input name="${n}__m" type="number" step="1" min="0"></label><label class="gf">মহিলা<input name="${n}__f" type="number" step="1" min="0"></label><label class="gt">মোট<input name="${n}" type="number" readonly aria-readonly="true"></label></div></div>`;
  if(t==='calculate'||t==='previous_total'||t==='running_total')return `<div class="field ${item.hidden?'hidden':''}" data-field="${n}"><label>${lab}</label><input name="${n}" type="number" step="any" readonly aria-readonly="true" placeholder="স্বয়ংক্রিয় হিসাব"><small>${t==='running_total'?'বিগত মাসের মোটের সঙ্গে চলতি মাসের সংখ্যা যোগ হবে।':t==='previous_total'?'বিগত মাসগুলোর সমষ্টি দেখাবে।':'নির্বাচিত সংখ্যার ফিল্ড ও অপারেশন অনুযায়ী ফলাফল আসবে।'}</small></div>`;
  if(t==='select_one'||t==='select_multiple'){
    let opts=optionsFor(item);input=`<select name="${n}" ${req}><option value="">-- নির্বাচন করুন --</option>${opts.map(o=>`<option value="${escapeHtml(o.name)}">${escapeHtml(o.label)}</option>`).join('')}</select>`;
@@ -322,12 +284,10 @@ function applyRelevance(){
    const ex=decodeURIComponent(el.dataset.relevant||'');
    el.classList.toggle('hidden',el.dataset.configHidden==='1'||!exprOK(ex));
  });
- updateGenderFields();
  const upLabel=document.querySelector('[data-field="upozila"] label');
  if(upLabel) upLabel.textContent=(level==='pouro'?'পৌরসভা নির্বাচন করুন':level==='zila'?'জেলা নির্বাচন করুন':'উপজেলা নির্বাচন করুন')+' *';
 }
 function recalculateFields(){
-  updateGenderFields();
  S.filter(it=>it.type==='calculate').forEach(it=>{
   const out=document.querySelector(`#formFields [name="${it.name}"]`);if(!out)return;
   const sources=Array.isArray(it.calculate_sources)?it.calculate_sources:[it.calculate_from_a,it.calculate_from_b].filter(Boolean);
@@ -344,37 +304,32 @@ function recalculateFields(){
   while(operators.length)apply();const result=values[0];out.value=Number.isFinite(result)?String(Number(result.toFixed(6))):'';
  });
 }
-let totalsTimer=null,totalsRun=0,totalsKey='',totalsCache=null;
+let totalsTimer=null,totalsRun=0;
 function schedulePreviousTotals(){clearTimeout(totalsTimer);totalsTimer=setTimeout(updatePreviousMonthTotals,400);}
 async function updatePreviousMonthTotals(){
  const run=++totalsRun;
- const items=S.filter(it=>['previous_total','running_total'].includes(it.type)&&it.previous_total_source),splits=S.filter(it=>it.gender_split);
- if((!items.length&&!splits.length)||!currentUser)return;
- const level=getVal('report_level'),division=getVal('bibhag_name'),month=getVal('report_month'),mi=AGG_MONTHS.indexOf(month);
- const q=n=>document.querySelector(`#formFields [name="${n}"]`);
- if(mi<0||!level||!division){items.forEach(it=>{if(q(it.name))q(it.name).value='';});return;}
- const base=editingCreated?new Date(editingCreated):new Date(),year=base.getFullYear()-(mi>base.getMonth()?1:0);
- const scope={upozila:getVal('upozila'),union:getVal('union'),word:getVal('word'),unit:getVal('unit')},fem=isFemaleBibhag(division);
- const key=[level,division,month,year,editing,scope.upozila,scope.union,scope.word,scope.unit].join('|');
- if(key!==totalsKey){
-  const {data,error}=await sb.from('reports').select('id,created_at,data').eq('data->>report_level',level);
-  if(run!==totalsRun)return;
-  if(error){console.warn('Totals could not be loaded:',error.message);return;}
+ const items=S.filter(it=>['previous_total','running_total'].includes(it.type)&&it.previous_total_source);
+ if(!items.length||!currentUser)return;
+ const level=getVal('report_level'),division=getVal('bibhag_name'),month=getVal('report_month');
+ const monthIndex=AGG_MONTHS.indexOf(month);
+ const base=editingCreated?new Date(editingCreated):new Date(),year=base.getFullYear()-(monthIndex>base.getMonth()?1:0);
+ const scope={upozila:getVal('upozila'),union:getVal('union'),word:getVal('word'),unit:getVal('unit')};
+ const matchScope=d=>{
+  if(d.report_level!==level||d.bibhag_name!==division)return false;
   const keys={zila:[],upozila:['upozila'],pouro:['upozila'],union:['upozila','union'],ward:['upozila','union','word'],unit:['upozila','union','word','unit']};
-  const match=d=>(keys[level]||[]).every(k=>(d[k]||'')===(scope[k]||'')),rows=(data||[]).filter(r=>r.id!==editing&&match(r.data||{}));
-  const when=r=>reportYear(r)*12+AGG_MONTHS.indexOf(r.data?.report_month);
-  const prior=rows.filter(r=>r.data.bibhag_name===division&&AGG_MONTHS.indexOf(r.data.report_month)>=0&&when(r)<year*12+mi);
-  const women=fem?[]:rows.filter(r=>isFemaleBibhag(r.data.bibhag_name)&&stemOf(r.data.bibhag_name)===stemOf(division)&&when(r)===year*12+mi);
-  const num=(r,n)=>Number(r.data?.[n])||0,sums={},fsum={};
-  items.forEach(it=>{sums[it.name]=prior.reduce((s,r)=>s+srcSum(it.previous_total_source,n=>r.data?.[n])+num(r,it.name+'__open'),0);});
-  splits.forEach(it=>{fsum[it.name]=women.reduce((s,r)=>s+num(r,it.name),0);});
-  totalsCache={sums,fsum,hasPrior:prior.length>0};totalsKey=key;
- }
- items.forEach(it=>{const out=q(it.name);if(!out)return;
-  if(it.type==='previous_total'){out.readOnly=totalsCache.hasPrior;out.placeholder=totalsCache.hasPrior?'':'প্রারম্ভিক সংখ্যা';if(totalsCache.hasPrior)out.value=String(totalsCache.sums[it.name]||0);return;}
-  out.readOnly=true;const pn=it.past_name?q(it.past_name):null,base=pn?(Number(pn.value)||0):(totalsCache.sums[it.name]||0);
-  out.value=String(base+srcSum(it.previous_total_source,getVal));});
- splits.forEach(it=>{const f=q(it.name+'__f');if(!f)return;if(fem)f.readOnly=false;else{f.value=String(totalsCache.fsum[it.name]||0);f.readOnly=true;}});
+  return (keys[level]||[]).every(k=>(d[k]||'')===(scope[k]||''));
+ };
+ const outputs=items.map(it=>document.querySelector(`#formFields [name="${it.name}"]`)).filter(Boolean);
+ if(monthIndex<0){outputs.forEach(el=>el.value='');return;}
+ outputs.forEach(el=>{el.value='…';el.readOnly=true;});
+ let query=sb.from('reports').select('id,created_at,data').eq('data->>report_level',level).eq('data->>bibhag_name',division);
+ const {data,error}=await query;
+ if(run!==totalsRun)return;
+ if(error){outputs.forEach(el=>el.value='');console.warn('Cumulative totals could not be loaded:',error.message);return;}
+ const prior=(data||[]).filter(r=>{const d=r.data||{},mi=AGG_MONTHS.indexOf(d.report_month);
+ return r.id!==editing&&reportYear(r)===year&&mi>=0&&mi<monthIndex&&matchScope(d);});
+ items.forEach(it=>{const total=prior.reduce((sum,r)=>sum+(Number(r.data?.[it.previous_total_source])||0),0);
+ const out=document.querySelector(`#formFields [name="${it.name}"]`);if(out)out.value=String(total+(it.type==='running_total'?(Number(getVal(it.previous_total_source))||0):0));});
  recalculateFields();
 }
 function numericSourceFields(){return S.filter(it=>['integer','decimal'].includes(String(it.type||'').split(' ')[0])&&it.name);}
@@ -395,9 +350,8 @@ function getReportData(){
  let data={};document.querySelectorAll('#formFields [name]').forEach(el=>{if(!el.closest('.hidden'))data[el.name]=el.value});return data;
 }
 function meta(d){return [labelFor('level_list',d.report_level),labelFor('bibhag_list',d.bibhag_name),labelFor('upozila_list',d.upozila),labelFor('union_list',d.union),labelFor('ward_list',d.word),labelFor('village_list',d.unit)].filter(Boolean).join(' • ')}
-async function saveReport(){let d=getReportData();let missing=['report_level','bibhag_name','ameer_name','report_month'].filter(k=>!d[k]);const requiredMissing=S.filter(it=>it.required&&it.name&&d[it.name]!==undefined&&!String(d[it.name]).trim()).map(it=>clean(it.label)||it.name);if(requiredMissing.length){alert('আবশ্যিক ঘরগুলো পূরণ করুন:\n'+requiredMissing.join('\n'));return;}if(missing.length){alert('স্তর, বিভাগ, দায়িত্বশীলের নাম ও মাস পূরণ করুন।');return;}if(['upozila','pouro','union','ward','unit'].includes(d.report_level)&&!d.upozila){alert('উপজেলা/জেলা ইউনিট নির্বাচন করুন।');return;}if(['union','ward','unit'].includes(d.report_level)&&!d.union){alert('ইউনিয়ন নির্বাচন করুন।');return;}if(['ward','unit'].includes(d.report_level)&&!d.word){alert('ওয়ার্ড নির্বাচন করুন।');return;}if(d.report_level==='unit'&&!d.unit){alert('ইউনিট নির্বাচন করুন।');return;}if(totalsCache&&!totalsCache.hasPrior)S.filter(it=>it.type==='previous_total').forEach(it=>{if(d[it.name]!==undefined&&d[it.name]!=='')d[it.name+'__open']=d[it.name];});
- const payload={user_id:currentUser.id,data:d};if($('saveBtn').disabled)return;$('saveBtn').disabled=true;let res=editing?await sb.from('reports').update(payload).eq('id',editing).select().single():await sb.from('reports').insert(payload).select().single();$('saveBtn').disabled=false;if(res.error){alert('সংরক্ষণ হয়নি: '+res.error.message);return;}editing=null;alert('রিপোর্ট কেন্দ্রীয় ডেটাবেজে জমা হয়েছে।');resetForm();renderReports();showTab('list');}
-function resetForm(){editing=null;editingCreated=null;totalsKey='';$('formTitle').textContent='নতুন রিপোর্ট জমা দিন';renderForm();applyProfileScope();setPreviousMonthDefault()}
+async function saveReport(){let d=getReportData();let missing=['report_level','bibhag_name','ameer_name','report_month'].filter(k=>!d[k]);const requiredMissing=S.filter(it=>it.required&&it.name&&d[it.name]!==undefined&&!String(d[it.name]).trim()).map(it=>clean(it.label)||it.name);if(requiredMissing.length){alert('আবশ্যিক ঘরগুলো পূরণ করুন:\n'+requiredMissing.join('\n'));return;}if(missing.length){alert('স্তর, বিভাগ, দায়িত্বশীলের নাম ও মাস পূরণ করুন।');return;}if(['upozila','pouro','union','ward','unit'].includes(d.report_level)&&!d.upozila){alert('উপজেলা/জেলা ইউনিট নির্বাচন করুন।');return;}if(['union','ward','unit'].includes(d.report_level)&&!d.union){alert('ইউনিয়ন নির্বাচন করুন।');return;}if(['ward','unit'].includes(d.report_level)&&!d.word){alert('ওয়ার্ড নির্বাচন করুন।');return;}if(d.report_level==='unit'&&!d.unit){alert('ইউনিট নির্বাচন করুন।');return;}const payload={user_id:currentUser.id,data:d};if($('saveBtn').disabled)return;$('saveBtn').disabled=true;let res=editing?await sb.from('reports').update(payload).eq('id',editing).select().single():await sb.from('reports').insert(payload).select().single();$('saveBtn').disabled=false;if(res.error){alert('সংরক্ষণ হয়নি: '+res.error.message);return;}editing=null;alert('রিপোর্ট কেন্দ্রীয় ডেটাবেজে জমা হয়েছে।');resetForm();renderReports();showTab('list');}
+function resetForm(){editing=null;editingCreated=null;$('formTitle').textContent='নতুন রিপোর্ট জমা দিন';renderForm();applyProfileScope();setPreviousMonthDefault()}
 function setPreviousMonthDefault(){const el=document.querySelector('#formFields [name="report_month"]');if(!el||el.value)return;
  const d=previousMonth();const key=AGG_MONTHS[d.getMonth()];
  if([...el.options].some(o=>o.value===key))el.value=key;updatePreviousMonthTotals();}
@@ -413,7 +367,7 @@ async function loadFormConfig(){
  const {data,error}=await sb.from('form_config').select('config').eq('id',1).maybeSingle();
  if(error){console.warn('Form config table not ready; using embedded Excel form.',error.message);return;}
  if(data?.config?.survey&&data?.config?.choices){
-   DB.survey=data.config.survey;DB.choices=data.config.choices;S=linkTotals(markGenderSplit(dedupeSurvey(DB.survey)));C=DB.choices;
+   DB.survey=data.config.survey;DB.choices=data.config.choices;S=dedupeSurvey(DB.survey);C=DB.choices;
  }
  PRINT_CONFIG=data?.config?.print_config||{};PRINT_LAYOUT=data?.config?.print_layout||{};PRINT_DESIGN={...PRINT_DESIGN,...(data?.config?.print_design||{})};
 }
@@ -561,8 +515,8 @@ function loadReportDesignerFields(){
  $('designTableStyle').value=PRINT_DESIGN.tableStyle||'grid';$('designAlignment').value=PRINT_DESIGN.alignment||'center';
 }
 function readReportDesignerFields(){PRINT_DESIGN={...PRINT_DESIGN,title:$('designTitle').value.trim(),subtitle:$('designSubtitle').value.trim(),fontSize:Number($('designFontSize').value)||11,margin:Number($('designMargin').value)||12,tableStyle:$('designTableStyle').value,alignment:$('designAlignment').value};}
-function reportDesignCss(){return '';}
-function previewReportDesign(){readReportDesignerFields();const d=PRINT_DESIGN;const box=$('designPreview');box.classList.remove('hidden');box.innerHTML=`<div style="font-size:${d.fontSize}pt;text-align:${d.alignment}"><div class="designer-preview-title">${escapeHtml(d.title||'রিপোর্টের শিরোনাম')}</div><div class="designer-preview-title" style="font-weight:normal">${escapeHtml(d.subtitle||'উপশিরোনাম')}</div></div><table class="designer-preview-table"><tr><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>নমুনা ফিল্ড</td><td>নমুনা তথ্য</td></tr><tr><td>শূন্য মান</td><td>০</td></tr><tr><td>খালি ফিল্ড</td><td>—</td></tr></table><p style="font-size:10pt">A4 Portrait · মার্জিন ${d.margin} মিমি</p>`;}
+function reportDesignCss(){const d=PRINT_DESIGN||{};const border=d.tableStyle==='minimal'?'border-bottom:1px solid #777;border-left:0;border-right:0;border-top:0':d.tableStyle==='light'?'border:1px solid #aaa':'border:1px solid #555';return `@page{size:A4 portrait;margin:${Number(d.margin)||12}mm}body{font-size:${Number(d.fontSize)||11}pt}.print-sheet h1,.print-sheet .subtitle,.bismillah,.report-meta,.aggregate-title,.aggregate-subtitle{text-align:${d.alignment||'center'}}th,td{${border}}`;}
+function previewReportDesign(){readReportDesignerFields();const d=PRINT_DESIGN;const box=$('designPreview');box.classList.remove('hidden');box.innerHTML=`<div style="font-size:${d.fontSize}pt;text-align:${d.alignment}"><div class="designer-preview-title">${escapeHtml(d.title||'রিপোর্টের শিরোনাম')}</div><div class="designer-preview-title" style="font-weight:normal">${escapeHtml(d.subtitle||'উপশিরোনাম')}</div></div><table class="designer-preview-table"><tr><th>ক্রম</th><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>১</td><td>নমুনা ফিল্ড</td><td>নমুনা তথ্য</td></tr><tr><td>২</td><td>শূন্য মান</td><td>০</td></tr><tr><td>৩</td><td>খালি ফিল্ড</td><td>—</td></tr></table><p style="font-size:10pt">A4 Portrait · মার্জিন ${d.margin} মিমি</p>`;}
 let grapesEditor=null;
 function defaultGrapesHtml(){return `<div class="report-page"><div class="report-brand"><h1>%%REPORT_TITLE%%</h1><p>%%REPORT_SUBTITLE%%</p></div><div class="report-content">%%REPORT_BODY%%</div><div class="report-bottom">মাসিক সাংগঠনিক রিপোর্ট · পৃষ্ঠা প্রিন্টের জন্য প্রস্তুত</div></div>`;}
 function defaultGrapesCss(){return `.report-page{background:#fff;color:#111;padding:8px;font-family:'Noto Serif Bengali',serif}.report-brand{text-align:center;border-bottom:2px solid #234879;padding:8px 0 12px;margin-bottom:14px}.report-brand h1{font-size:22px;margin:0 0 5px;color:#17365d}.report-brand p{font-size:14px;margin:0}.report-content{min-height:300px}.report-bottom{border-top:1px solid #aaa;margin-top:20px;padding-top:6px;text-align:center;font-size:10px;color:#555}`;}
@@ -580,87 +534,34 @@ function initGrapesDesigner(){
  grapesEditor.setComponents(html);grapesEditor.setStyle(css);
 }
 function syncGrapesDesign(){if(!grapesEditor)return;PRINT_DESIGN={...PRINT_DESIGN,gjsHtml:grapesEditor.getHtml(),gjsCss:grapesEditor.getCss()};}
-function renderWithGrapesTemplate(bodyHtml){return bodyHtml;}
+function renderWithGrapesTemplate(bodyHtml){
+ const template=PRINT_DESIGN?.gjsHtml;if(!template||!template.includes('%%REPORT_BODY%%'))return bodyHtml;
+ const title=escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের'),subtitle=escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট');
+ return `<style>${PRINT_DESIGN.gjsCss||''}</style>`+template.replaceAll('%%REPORT_TITLE%%',title).replaceAll('%%REPORT_SUBTITLE%%',subtitle).replaceAll('%%REPORT_BODY%%',bodyHtml);
+}
 function loadDefaultGrapesTemplate(){if(!grapesEditor)initGrapesDesigner();if(!grapesEditor)return;grapesEditor.setComponents(defaultGrapesHtml());grapesEditor.setStyle(defaultGrapesCss());$('grapesMsg').textContent='ডিফল্ট ডিজাইন লোড হয়েছে। সংরক্ষণ করলে সব রিপোর্টে প্রযোজ্য হবে।';}
 async function saveGrapesTemplate(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন সংরক্ষণ করতে পারবেন।');return;}initGrapesDesigner();if(!grapesEditor){$('grapesMsg').textContent='GrapeJS লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';return;}syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('grapesMsg').textContent='ডিজাইন Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('grapesMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'ড্র্যাগ-ড্রপ ডিজাইন সংরক্ষিত হয়েছে। এখন ব্যক্তিগত ও সমন্বিত সব রিপোর্টে ব্যবহৃত হবে।';}
-function previewGrapesTemplate(){initGrapesDesigner();if(!grapesEditor)return;syncGrapesDesign();const body='<div style="padding:12px"><h2>নমুনা রিপোর্ট</h2><table style="width:100%;border-collapse:collapse" border="1"><tr><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>নমুনা ফিল্ড</td><td>০</td></tr><tr><td>খালি ফিল্ড</td><td>—</td></tr></table></div>';const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন।');return;}w.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>ডিজাইন প্রিভিউ</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:serif}'+(PRINT_DESIGN.gjsCss||'')+'</style><body>'+renderWithGrapesTemplate(body)+'</body></html>');w.document.close();}
+function previewGrapesTemplate(){initGrapesDesigner();if(!grapesEditor)return;syncGrapesDesign();const body='<div style="padding:12px"><h2>নমুনা রিপোর্ট</h2><table style="width:100%;border-collapse:collapse" border="1"><tr><th>ক্রম</th><th>বিবরণ</th><th>প্রাপ্ত তথ্য</th></tr><tr><td>১</td><td>নমুনা ফিল্ড</td><td>০</td></tr><tr><td>২</td><td>খালি ফিল্ড</td><td>—</td></tr></table></div>';const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন।');return;}w.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>ডিজাইন প্রিভিউ</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:serif}'+(PRINT_DESIGN.gjsCss||'')+'</style><body>'+renderWithGrapesTemplate(body)+'</body></html>');w.document.close();}
 async function saveReportDesign(){if(currentProfile?.role!=='admin'){alert('শুধু Admin ডিজাইন পরিবর্তন করতে পারবেন।');return;}readReportDesignerFields();syncGrapesDesign();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('designMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('designMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'রিপোর্ট ডিজাইন সংরক্ষিত হয়েছে। এখন সব রিপোর্টে এই নকশা ব্যবহার হবে।';}
 function resetReportDesign(){PRINT_DESIGN={title:'জেলা/মহানগর সংগঠনের',subtitle:'মাসিক সাংগঠনিক রিপোর্ট',fontSize:11,margin:12,tableStyle:'grid',alignment:'center'};loadReportDesignerFields();$('designPreview').classList.add('hidden');$('designMsg').textContent='ডিফল্ট নকশা লোড হয়েছে। স্থায়ী করতে “ডিজাইন সংরক্ষণ করুন” চাপুন।';}
 
 function defaultPrintFields(){const names=printableItems().map(x=>x.name);PRINT_LEVELS.forEach(([lv])=>{if(!Array.isArray(PRINT_CONFIG[lv]))PRINT_CONFIG[lv]=names.slice();if(!PRINT_LAYOUT[lv])PRINT_LAYOUT[lv]={header:[],main:names.slice(),side:[],footer:[]};});}
-function relOK(expr,d){
- if(!expr)return true;
- const e=expr.replace(/\$\{(\w+)\}/g,(_,n)=>JSON.stringify(d[n]||'')).replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!').replace(/(?<![<>=!])=(?!=)/g,'===');
- try{return !!Function('return ('+e+')')()}catch(err){return false}
-}
-// survey-এর begin_group/end_group অনুযায়ী গাছ তৈরি; contexts = যে স্তর/বিভাগের জন্য দেখাতে হবে।
-function buildGroupTree(contexts,allowed){
- const names=new Set(printableItems().map(x=>x.name)),root={children:[]},stack=[{node:root,ctx:contexts}];let heading='';
- S.forEach(it=>{
-  const t=String(it.type||'').split(' ')[0],top=stack[stack.length-1];
-  if(t==='end_group'){if(stack.length>1)stack.pop();return;}
-  const ctx=it.hidden?[]:top.ctx.filter(d=>relOK(it.relevant,d));
-  if(t==='begin_group'){const node={title:clean(it.label),heading:stack.length===1?heading:'',children:[]};if(stack.length===1)heading='';top.node.children.push(node);stack.push({node,ctx});return;}
-  if(t==='note'&&stack.length>1){if(ctx.length)top.node.children.push({rows:[],sub:clean(it.label)});return;}
-  if(t==='note'){if(ctx.length&&it.name!=='form_header'&&it.name!=='report_year')heading=clean(it.label);return;}
-  if(!ctx.length||!names.has(it.name)||it.name==='ameer_comments'||(allowed&&!allowed.has(it.name)&&!it.auto_total))return;
-  let last=top.node.children[top.node.children.length-1];
-  if(!last||!last.rows||(last.sub&&last.rows.length===0&&false)){last={rows:[],heading:stack.length===1?heading:''};if(stack.length===1)heading='';top.node.children.push(last);}
-  last.rows.push(it);
- });
- return root.children;
-}
-function hasRows(n){return n.rows?n.rows.length>0:n.children.some(hasRows);}
-const COLS=[['past','বিগত\\s*(?:মাসের|সময়ের)\\s*','বিগত সময়ের সংখ্যা'],['inc','\\s*বৃদ্ধি(?:\\s*সংখ্যা)?','বৃদ্ধি'],['dec','\\s*ঘাটতি(?:\\s*সংখ্যা)?','ঘাটতি'],['tgt','\\s*টার্গেট','টার্গেট'],['att','\\s*(?:এ\\s*)?উপস্থিতি(?:\\s*সংখ্যা)?','গড় উপস্থিতি'],['rate','\\s*বাস্তবায়নের\\s*হার','বাস্তবায়নের হার']].map(x=>[x[0],new RegExp(x[1].normalize('NFC')),x[2].normalize('NFC')]);
-function parseCell(it){
- let t=clean(it.label).normalize('NFC'),col='cur';
- for(const [k,re] of COLS){if(re.test(t)){col=k;t=t.replace(re,' ');break;}}
- const SUB=[['s',/মান\s*অবনতি\/স্থানান্তর|স্থানান্তর/],['q',/মানোন্নয়ন/],['a',/আগত/]];
- let sub='';
- SUB.forEach(([k,re])=>{if(!sub&&re.test(t)){sub=k;}});
- if(sub){t=t.replace(/[\s-]*(?:মান\s*অবনতি\/স্থানান্তর|স্থানান্তর|মানোন্নয়ন|আগত)/g,' ');
-  const base=col==='dec'?'dec':'inc';col=base+({q:'q',a:'a',s:'s'}[sub]);}
- const row=t.replace(/\s*সংখ্যা/g,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').replace(/[\s-]+$/,'').trim()||clean(it.label);
- return {row,col,it};
-}
-function blockHtml(rows,valueOf){
- if(valueOf.split&&rows.every(it=>it.gender_split))return `<table class="print-table"><thead><tr><th>বিবরণ</th><th>মোট</th><th>পুরুষ</th><th>মহিলা</th></tr></thead><tbody>${rows.map(it=>`<tr><td>${escapeHtml(clean(it.label)||it.name)}</td><td class="print-value">${escapeHtml(valueOf(it))}</td><td class="print-value">${escapeHtml(valueOf(it,'__m'))}</td><td class="print-value">${escapeHtml(valueOf(it,'__f'))}</td></tr>`).join('')}</tbody></table>`;
- const cells=rows.map(parseCell),order=['past','cur','inc','incq','inca','dec','decq','decs','tgt','att','rate'],used=order.filter(k=>cells.some(c=>c.col===k));
- const rowMap=new Map();cells.forEach(c=>{if(!rowMap.has(c.row))rowMap.set(c.row,{});rowMap.get(c.row)[c.col]=c.it;});
- const multi=[...rowMap.values()].filter(o=>Object.keys(o).length>1).length;
- if(used.length>1&&multi*2>=rowMap.size){
-  const EX={incq:'বৃদ্ধি (মানোন্নয়ন)',inca:'বৃদ্ধি (আগত)',decq:'ঘাটতি (মানোন্নয়ন)',decs:'ঘাটতি (অবনতি/স্থানান্তর)'};
-  const head=k=>k==='cur'?(used.includes('past')?'বর্তমান সংখ্যা':'মোট সংখ্যা'):EX[k]||COLS.find(x=>x[0]===k)[2];
-  return `<table class="print-table matrix"><thead><tr><th>বিবরণ</th>${used.map(k=>`<th>${head(k)}</th>`).join('')}</tr></thead><tbody>${[...rowMap].map(([name,o])=>`<tr><td>${escapeHtml(name)}</td>${used.map(k=>o[k]?`<td class="print-value">${escapeHtml(valueOf(o[k]))}</td>`:'<td class="print-value na">/</td>').join('')}</tr>`).join('')}</tbody></table>`;
- }
- const one=it=>`<td>${escapeHtml(clean(it.label)||it.name)}</td><td class="print-value">${escapeHtml(valueOf(it))}</td>`;
- if(rows.length<=8)return `<table class="print-table"><thead><tr><th>বিবরণ</th><th class="print-value">সংখ্যা</th></tr></thead><tbody>${rows.map(it=>`<tr>${one(it)}</tr>`).join('')}</tbody></table>`;
- const half=Math.ceil(rows.length/2);
- return `<table class="print-table pair"><thead><tr><th>বিবরণ</th><th class="print-value">সংখ্যা</th><th>বিবরণ</th><th class="print-value">সংখ্যা</th></tr></thead><tbody>${rows.slice(0,half).map((it,i)=>`<tr>${one(it)}${rows[half+i]?one(rows[half+i]):'<td></td><td></td>'}</tr>`).join('')}</tbody></table>`;
-}
-function groupsHtml(nodes,valueOf,depth=0){
- let pending='';
- return nodes.map(n=>{
-  if(n.heading)pending=n.heading;
-  if(!hasRows(n))return '';
-  const head=pending?`<h2 class="print-heading">${escapeHtml(pending)}</h2>`:'';pending='';
-  if(n.rows)return head+(n.sub?`<h4 class="print-sub">${escapeHtml(n.sub)}</h4>`:'')+blockHtml(n.rows,valueOf);
-  return head+`<section class="print-group depth-${Math.min(depth,2)}">${n.title?`<h3>${escapeHtml(n.title)}</h3>`:''}${groupsHtml(n.children,valueOf,depth+1)}</section>`;
- }).join('');
-}
 function renderPrintLayoutEditor(){
- if(currentProfile?.role!=='admin')return;defaultPrintFields();
- const lv=$('printConfigLevel').value,on=new Set(PRINT_CONFIG[lv]);
- const contexts=(C.bibhag_list||[]).map(b=>({report_level:lv,bibhag_name:b.name}));
- const draw=nodes=>nodes.filter(hasRows).map(n=>n.rows
-  ?n.rows.map(it=>`<label class="print-field"><input type="checkbox" value="${escapeHtml(it.name)}" ${on.has(it.name)||it.auto_total?'checked':''} ${it.auto_total?'disabled':''} onchange="togglePrintField(this.value,this.checked)"> <span>${escapeHtml(clean(it.label)||it.name)}</span></label>`).join('')
-  :`<fieldset class="print-set"><legend><label><input type="checkbox" onchange="togglePrintGroup(this)"> ${escapeHtml(n.title||'গ্রুপ')}</label></legend>${draw(n.children)}</fieldset>`).join('');
- $('printFieldList').innerHTML=draw(buildGroupTree(contexts,null))||'<p class="muted">এই স্তরে কোনো ফিল্ড নেই।</p>';
- syncGroupChecks();
+ if(currentProfile?.role!=='admin')return;defaultPrintFields();const lv=$('printConfigLevel').value,layout=PRINT_LAYOUT[lv];
+ const names=new Set(printableItems().map(x=>x.name));
+ // Reconcile new/deleted form fields without losing existing placements.
+ for(const z of ['header','main','side','footer'])layout[z]=(layout[z]||[]).filter(n=>names.has(n));
+ const placed=new Set(['header','main','side','footer'].flatMap(z=>layout[z]));
+ printableItems().forEach(it=>{if(!placed.has(it.name)&&PRINT_CONFIG[lv].includes(it.name))layout.main.push(it.name);});
+ const labels=new Map(printableItems().map(it=>[it.name,clean(it.label)||it.name]));
+ for(const z of ['header','main','side','footer']){
+  const host=$('printZone'+z[0].toUpperCase()+z.slice(1));
+  host.innerHTML=layout[z].map(name=>`<div class="print-zone-item" draggable="true" data-field="${escapeHtml(name)}"><span class="handle">⠿</span><input type="checkbox" ${PRINT_CONFIG[lv].includes(name)?'checked':''} aria-label="প্রিন্টে দেখান" onchange="togglePrintField('${escapeHtml(name)}',this.checked)"><span>${escapeHtml(labels.get(name)||name)} <small class="muted">(${escapeHtml(name)})</small></span></div>`).join('')||'<p class="muted">এখানে ফিল্ড টেনে আনুন</p>';
+  host.querySelectorAll('.print-zone-item').forEach(el=>{el.addEventListener('dragstart',e=>{printDragName=el.dataset.field;el.classList.add('dragging');e.dataTransfer.setData('text/plain',printDragName);e.dataTransfer.effectAllowed='move';});el.addEventListener('dragend',()=>{printDragName=null;el.classList.remove('dragging');});});
+ }
+ document.querySelectorAll('.print-dropzone').forEach(zone=>{zone.ondragover=e=>{e.preventDefault();zone.classList.add('drag-over')};zone.ondragleave=()=>zone.classList.remove('drag-over');zone.ondrop=e=>{e.preventDefault();zone.classList.remove('drag-over');const name=printDragName||e.dataTransfer.getData('text/plain');if(!name)return;for(const z of ['header','main','side','footer'])layout[z]=layout[z].filter(n=>n!==name);const target=zone.dataset.zone;layout[target].push(name);renderPrintLayoutEditor();markPrintDraft();};});
 }
-function syncGroupChecks(){document.querySelectorAll('.print-set').forEach(set=>{const all=[...set.querySelectorAll('.print-field input')],n=all.filter(x=>x.checked).length,box=set.querySelector('legend input');box.checked=n>0&&n===all.length;box.indeterminate=n>0&&n<all.length;});}
-function togglePrintGroup(box){box.closest('.print-set').querySelectorAll('.print-field input').forEach(x=>{x.checked=box.checked;togglePrintField(x.value,x.checked);});syncGroupChecks();}
-function togglePrintField(name,checked){const lv=$('printConfigLevel').value;const set=new Set(PRINT_CONFIG[lv]||[]);checked?set.add(name):set.delete(name);PRINT_CONFIG[lv]=Array.from(set);syncGroupChecks();markPrintDraft();}
+function togglePrintField(name,checked){const lv=$('printConfigLevel').value;const set=new Set(PRINT_CONFIG[lv]||[]);checked?set.add(name):set.delete(name);PRINT_CONFIG[lv]=Array.from(set);markPrintDraft();}
 function setAllPrintFields(show){const lv=$('printConfigLevel').value;PRINT_CONFIG[lv]=show?printableItems().map(x=>x.name):[];renderPrintLayoutEditor();markPrintDraft();}
 function markPrintDraft(){$('printConfigMsg').textContent='পরিবর্তন খসড়ায় রাখা হয়েছে। “প্রিন্ট সেটিংস সংরক্ষণ” চাপুন।';}
 async function savePrintSettings(){if(currentProfile?.role!=='admin'){alert('শুধু Admin এই পরিবর্তন করতে পারবেন।');return;}defaultPrintFields();const payload={id:1,config:{survey:S,choices:C,print_config:PRINT_CONFIG,print_layout:PRINT_LAYOUT,print_design:PRINT_DESIGN},updated_at:new Date().toISOString(),updated_by:currentUser.id};$('printConfigMsg').textContent='Supabase-এ সংরক্ষণ হচ্ছে…';const {error}=await sb.from('form_config').upsert(payload,{onConflict:'id'});$('printConfigMsg').textContent=error?'সংরক্ষণ হয়নি: '+error.message:'প্রিন্ট সেটিংস সংরক্ষিত হয়েছে।';}
@@ -711,12 +612,12 @@ function importFormExcel(event){
     type:String(excelCell(r.type)),name:String(excelCell(r.name)),label:String(excelCell(r.label)),
     hint:String(excelCell(r.hint)),required:['true','1','yes'].includes(String(excelCell(r.required)).toLowerCase()),
     appearance:String(excelCell(r.appearance)),relevant:String(excelCell(r.relevant)),choice_filter:String(excelCell(r.choice_filter)),calculate_from_a:String(excelCell(r.calculate_from_a)),calculate_from_b:String(excelCell(r.calculate_from_b)),
-    hidden:['true','1','yes'].includes(String(excelCell(r.hidden)).toLowerCase()),...(String(excelCell(r.gender_split)).trim()!==''?{gender_split:['true','1','yes'].includes(String(excelCell(r.gender_split)).toLowerCase())}:{}),previous_total_source:String(excelCell(r.previous_total_source)),
+    hidden:['true','1','yes'].includes(String(excelCell(r.hidden)).toLowerCase()),previous_total_source:String(excelCell(r.previous_total_source)),
     ...(r.calculate_sources?{calculate_sources:String(r.calculate_sources).split(','),calculate_operators:String(r.calculate_operators||'').split(',').filter(Boolean)}:{})
    }));
    // begin_group এবং তার matching end_group একই name ব্যবহার করতে পারে।
    // তবে অন্য ফিল্ড/গ্রুপের name duplicate হবে না এবং group nesting সঠিক হতে হবে।
-   linkTotals(markGenderSplit(dedupeSurvey(nextSurvey)));
+   dedupeSurvey(nextSurvey);
    const names=new Set();
    const groupStack=[];
    for(let i=0;i<nextSurvey.length;i++){
@@ -759,10 +660,10 @@ function importFormExcel(event){
 function exportFormExcel(){
  if(currentProfile?.role!=='admin'){alert('শুধু Admin Excel Export করতে পারবেন।');return;}
  if(!window.XLSX){alert('Excel লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');return;}
- const surveyCols=['type','name','label','hint','required','appearance','relevant','choice_filter','hidden','gender_split','calculate_from_a','calculate_from_b','calculate_sources','calculate_operators','previous_total_source'];
+ const surveyCols=['type','name','label','hint','required','appearance','relevant','choice_filter','hidden','calculate_from_a','calculate_from_b','calculate_sources','calculate_operators','previous_total_source'];
  const choiceCols=['list_name','name','label','upozila','word','union'];
  const settingCols=['id_string','style','version','default_language'];
- const surveyRows=S.map(r=>Object.fromEntries(surveyCols.map(k=>[k,k==='required'||k==='hidden'||k==='gender_split'?(!!r[k]):Array.isArray(r[k])?r[k].join(','):(r[k]??'')])));
+ const surveyRows=S.map(r=>Object.fromEntries(surveyCols.map(k=>[k,k==='required'||k==='hidden'?(!!r[k]):Array.isArray(r[k])?r[k].join(','):(r[k]??'')])));
  const choiceRows=[];
  Object.entries(C||{}).forEach(([list,opts])=>(opts||[]).forEach(o=>choiceRows.push({list_name:list,name:o.name??'',label:o.label??'',upozila:o.upozila??'',word:o.word??'',union:o.union??''})));
  const settingsRows=[APP_SETTINGS];
@@ -781,7 +682,7 @@ function downloadFormBackup(){
 }
 function restoreFormDefaults(){
  if(!confirm('মূল Excel-এর ফরমে ফিরবেন? এতে বর্তমান খসড়া পরিবর্তন বাতিল হবে।'))return;
- S=linkTotals(markGenderSplit(dedupeSurvey(JSON.parse(JSON.stringify(ORIGINAL_FORM.survey)))));C=JSON.parse(JSON.stringify(ORIGINAL_FORM.choices));DB.survey=S;DB.choices=C;
+ S=JSON.parse(JSON.stringify(ORIGINAL_FORM.survey));C=JSON.parse(JSON.stringify(ORIGINAL_FORM.choices));DB.survey=S;DB.choices=C;
  builderSelectedName='';renderBuilderList();renderForm();applyProfileScope();$('builderMsg').textContent='মূল Excel ফরমে ফিরেছে। স্থায়ী করতে “প্রকাশ ও সংরক্ষণ” চাপুন।';
 }
 
@@ -863,8 +764,7 @@ function initAggregateFilters(all){
 }
 function aggregateScopeMatches(d,level){
  const up=$('aggUpazila').value,un=$('aggUnion').value,w=$('aggWard').value,u=$('aggUnit').value;
- // Aggregate only the lowest-level unit submissions for parent areas to avoid
- // double counting reports that have already been summarized at higher levels.
+ // নির্বাচিত স্তর ও তার নিচের সব স্তরের রিপোর্ট যোগ হয়। দ্বিগুণ গণনা এড়াতে ফর্মে ফিল্ডের relevant শর্ত দিয়ে সংশ্লিষ্ট স্তরে ফিল্ড বন্ধ রাখতে হবে।
  if(level==='zila')return true;
  if(up&&d.upozila!==up)return false;
  if(['pouro','union','ward','unit'].includes(level)&&un&&d.union!==un)return false;
@@ -872,7 +772,6 @@ function aggregateScopeMatches(d,level){
  if(level==='unit'&&u&&d.unit!==u)return false;
  return true;
 }
-function fillAggBibhag(){(C.bibhag_list||[]).forEach(x=>$('aggBibhag').appendChild(new Option(x.label,x.name)));}
 function aggregatePeriodMonths(){
  const p=$('aggPeriod').value;
  if(p==='month')return [ $('aggMonth').value ];
@@ -888,21 +787,16 @@ async function generateAggregateReport(){
  $('aggStatus').textContent='রিপোর্ট হিসাব করা হচ্ছে…';
  const {data:all,error}=await sb.from('reports').select('id,created_at,data,user_id').order('created_at',{ascending:true});
  if(error){$('aggStatus').textContent='রিপোর্ট লোড হয়নি: '+error.message;return;}
- const sel=$('aggBibhag').value,selFem=!!sel&&isFemaleBibhag(sel);
- const pool=(all||[]).filter(r=>{
+ const RANK={zila:0,upozila:1,pouro:2,union:2,ward:3,unit:4},needRank=RANK[level];
+ const selected=(all||[]).filter(r=>{
   const d=r.data||{};
-  return d.report_level==='unit'&&reportYear(r)===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
+  return (RANK[d.report_level]!==undefined&&RANK[d.report_level]>=needRank)&&reportYear(r)===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
  });
- const selected=sel?pool.filter(r=>r.data.bibhag_name===sel):pool;
- const maleRows=selected.filter(r=>!isFemaleBibhag(r.data.bibhag_name)),femRows=selFem?[]:pool.filter(r=>isFemaleBibhag(r.data.bibhag_name)&&(!sel||stemOf(r.data.bibhag_name)===stemOf(sel)));
- const sumOf=(rows,n)=>rows.reduce((s,r)=>{const v=(r.data||{})[n];if(v===undefined||v===null||String(v).trim()==='')return s;const x=Number(v);return s+(Number.isFinite(x)?x:0);},0);
- const unitAllowed=Array.isArray(PRINT_CONFIG.unit)?new Set(PRINT_CONFIG.unit):null;
- const numTypes=['integer','decimal','previous_total','running_total'],totals=new Map();
- S.filter(it=>numTypes.includes(String(it.type).split(' ')[0])&&it.name).forEach(it=>{
-  if(it.gender_split&&!selFem){const m=sumOf(maleRows,it.name+'__m'),f=sumOf(femRows,it.name);totals.set(it.name,{m,f,value:m+f});}
-  else totals.set(it.name,{value:sumOf(selected,it.name)});});
- const vo=(it,s)=>{const x=totals.get(it.name);if(!x)return '—';const v=s==='__m'?x.m:s==='__f'?x.f:x.value;return v===undefined?'—':v.toLocaleString('bn-BD');};
- vo.split=!selFem;
+ const LV_NAME={zila:'জেলা',upozila:'উপজেলা',pouro:'পৌরসভা',union:'ইউনিয়ন',ward:'ওয়ার্ড',unit:'ইউনিট'};
+ const lvCount=Object.keys(LV_NAME).map(k=>[k,selected.filter(r=>(r.data||{}).report_level===k).length]).filter(x=>x[1]).map(x=>LV_NAME[x[0]]+' '+x[1].toLocaleString('bn-BD')).join(', ');
+ const numericFields=S.filter(it=>['integer','decimal'].includes(String(it.type).split(' ')[0])&&it.name);
+ const grpOf=(()=>{const m=new Map(),st=[];S.forEach(it=>{const t=String(it.type||'').split(' ')[0];if(t==='begin_group'){st.push(clean(it.label)||'');return;}if(t==='end_group'){st.pop();return;}if(it.name)m.set(it.name,st[st.length-1]||'');});return m;})();
+ const totals=numericFields.map(it=>({name:it.name,group:grpOf.get(it.name)||'',label:clean(it.label)||it.name,value:selected.reduce((sum,r)=>{const raw=(r.data||{})[it.name];if(raw===undefined||raw===null||String(raw).trim()==='')return sum;const n=Number(raw);return sum+(Number.isFinite(n)?n:0);},0)}));
  const area=level==='zila'?'সম্পূর্ণ জেলা':[
   aggLabel('upozila_list',$('aggUpazila').value),
   ['pouro','union','ward','unit'].includes(level)?aggLabel('union_list',$('aggUnion').value):'',
@@ -913,52 +807,180 @@ async function generateAggregateReport(){
  const levelLabel=aggLabel('level_list',level)||({zila:'জেলা',upozila:'উপজেলা',pouro:'পৌরসভা',union:'ইউনিয়ন',ward:'ওয়ার্ড',unit:'ইউনিট'})[level];
  $('aggregateReport').classList.remove('hidden');
  $('aggregateReport').innerHTML=`<h2 class="aggregate-title">${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h2><h3 class="aggregate-subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'সমন্বিত মাসিক/পর্যায়ভিত্তিক রিপোর্ট')}</h3><h3>${escapeHtml(area)}</h3>
- <div class="report-meta">${escapeHtml(levelLabel)} · ${year} · ${escapeHtml(period)}<br>অন্তর্ভুক্ত ইউনিট পর্যায়ের রিপোর্ট: ${selected.length}টি</div>
- ${selected.length?groupsHtml(buildGroupTree(selected.map(r=>r.data),unitAllowed),vo):'<p>নির্বাচিত সময় ও এলাকার জন্য কোনো রিপোর্ট পাওয়া যায়নি।</p>'}
+ <div class="report-meta">${escapeHtml(levelLabel)} · ${year} · ${escapeHtml(period)}<br>অন্তর্ভুক্ত রিপোর্ট: ${selected.length}টি${lvCount?' ('+escapeHtml(lvCount)+')':''}</div>
+ ${totals.length?`<table class="no-serial"><colgroup><col style="width:75%"><col></colgroup><thead><tr><th>বিবরণ</th><th>মোট</th></tr></thead><tbody>${totals.map((x,i)=>(x.group&&x.group!==(totals[i-1]||{}).group?`<tr class="group-row"><th colspan="2">${escapeHtml(x.group)}</th></tr>`:'')+`<tr><td>${escapeHtml(x.label.replace(/\\*/g,''))}</td><td>${x.value.toLocaleString('bn-BD')}</td></tr>`).join('')}</tbody></table>`:'<p style="text-align:center">নির্বাচিত সময় ও এলাকার জন্য কোনো জমাকৃত রিপোর্ট পাওয়া যায়নি।</p>'}
  <p style="margin-top:18px;font-size:10pt">প্রস্তুতের তারিখ: ${new Date().toLocaleDateString('bn-BD')} · উৎস: জমাকৃত ইউনিট পর্যায়ের রিপোর্টসমূহ</p>`;
- $('aggStatus').textContent=`${selected.length}টি ইউনিট রিপোর্ট থেকে হিসাব সম্পন্ন হয়েছে।`;
+ $('aggStatus').textContent=`${selected.length}টি রিপোর্ট থেকে হিসাব সম্পন্ন হয়েছে।`;
 }
 function printAggregateReport(){
  const report=$('aggregateReport');
- if(report.classList.contains('hidden')||!report.innerHTML.trim()){alert('প্রথমে “রিপোর্ট দেখুন” চাপুন।');return;}
- openPrintWindow(`<article class="print-sheet">${report.innerHTML}</article>`,'সমন্বিত রিপোর্ট');
+ if(!report || report.classList.contains('hidden') || !report.innerHTML.trim()){
+  alert('প্রথমে “রিপোর্ট দেখুন” চাপুন।');return;
+ }
+ const w=window.open('','_blank','width=1000,height=800');
+ if(!w){
+  alert('প্রিন্ট উইন্ডো খুলতে পারেনি। ব্রাউজারের Pop-up অনুমতি দিন, তারপর আবার প্রিন্ট করুন।');
+  return;
+ }
+ const printableAggregate=renderWithGrapesTemplate(report.innerHTML);
+ const printHtml=`<!doctype html><html lang="bn"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>সমন্বিত রিপোর্ট</title>
+ <style>
+ @page{size:A4 portrait;margin:12mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff;color:#111}
+ body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:10pt;line-height:1.4}
+ h2,h3{text-align:center;margin:6px 0}
+ .report-meta{text-align:center;color:#333;margin:8px 0 16px}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px}
+ th,td{border:1px solid #555;padding:6px 8px;text-align:left;overflow-wrap:anywhere}
+ th{background:#edf0f4;text-align:center}
+ thead{display:table-header-group}
+ tr{break-inside:avoid;page-break-inside:avoid}
+ ${reportDesignCss()}
+ p{margin-top:16px}
+ @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style><link rel="stylesheet" href="${new URL('print.css',location.href).href}"></head><body class="print-popup">${printableAggregate}
+ <script>
+ window.addEventListener('load',function(){
+  const doPrint=function(){setTimeout(function(){window.focus();window.print();},450);};
+  if(document.fonts && document.fonts.ready){document.fonts.ready.then(doPrint).catch(doPrint);}
+  else{doPrint();}
+ });
+ <\/script></body></html>`;
+ w.document.open();w.document.write(printHtml);w.document.close();
 }
 
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
 async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;editingCreated=r.created_at;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();updatePreviousMonthTotals();}
-function printValueForItem(it,data,suf=''){
- const v=data[it.name+suf];
- return v===undefined||v===null||v===''?'—':String(reportLabel(it.name,v));
+function printValueForItem(it,data){
+ const v=data[it.name];
+ if(it.type==='note')return '';
+ if(v===undefined||v===null||v==='')return '—';
+ return reportLabel(it.name,v);
 }
-function buildReportSheet(r){
- const d=r.data||{},allowed=Array.isArray(PRINT_CONFIG[d.report_level])?new Set(PRINT_CONFIG[d.report_level]):null;
- const lbl=k=>d[k]?reportLabel(k,d[k]):'',lvl=lbl('report_level')||'জেলা/মহানগরী';
- const area=['upozila','union','word','unit'].map(lbl).filter(Boolean).join(', ');
- const year=r.created_at?String(reportYear(r)).replace(/\d/g,x=>'০১২৩৪৫৬৭৮৯'[x]):'';
- const line=(a,b)=>`<div class="form-line"><b>${a}ঃ</b><span>${escapeHtml(b||'')}</span></div>`;
- const vf=(it,s)=>printValueForItem(it,d,s);vf.split=!isFemaleBibhag(d.bibhag_name);
- const body=groupsHtml(buildGroupTree([d],allowed),vf);
- return `<article class="print-sheet"><div class="bismillah">বিসমিল্লাহির রাহমানির রাহিম</div><h1>${escapeHtml(lvl)} সংগঠনের</h1><h1>মাসিক রিপোর্ট</h1><div class="form-row">${line('মাস',lbl('report_month'))}${line('সন',year)}</div>${line('সংগঠনের ধরণ',lbl('bibhag_name'))}${area?line('এলাকা',area):''}${line('আমীরের নাম',d.ameer_name)}<hr class="thick">${body||'<p>এই স্তরের জন্য কোনো ফিল্ড নির্বাচন করা নেই।</p>'}<p class="comment"><b>${escapeHtml(lvl)} আমীরের মন্তব্যঃ</b> ${escapeHtml(d.ameer_comments||'')}</p><div class="sign-line">স্বাক্ষর ও তারিখ</div><hr class="thick"></article>`;
+function buildPrintSections(data){
+ const sections=[];let current={title:'সাংগঠনিক তথ্য',rows:[]};sections.push(current);let groupStack=[];
+ const ignored=new Set(['today','report_level','bibhag_name','upozila','union','word','unit','ameer_name','report_month','report_year']);
+ const valueTypes=new Set(['integer','decimal','text','date','time','select_one','select_multiple','calculate','previous_total','running_total']);
+ const allowed=Array.isArray(PRINT_CONFIG[data.report_level])?new Set(PRINT_CONFIG[data.report_level]):null;const layout=PRINT_LAYOUT[data.report_level]||{};const layoutOrder=['header','main','side','footer'].flatMap(z=>layout[z]||[]);const orderIndex=new Map(layoutOrder.map((n,i)=>[n,i]));
+ const addRow=(it)=>{if(allowed&&!allowed.has(it.name))return;const val=printValueForItem(it,data);if(val!==''&&val!==undefined)current.rows.push([clean(it.label)||it.name,String(val),it.name]);};
+ S.forEach(it=>{
+  const t=String(it.type||'').split(' ')[0];
+  if(t==='begin_group'){
+   const sec={title:clean(it.label)||'অন্যান্য তথ্য',rows:[]};sections.push(sec);groupStack.push(current);current=sec;return;
+  }
+  if(t==='end_group'){current=groupStack.pop()||sections[0];return;}
+  if(t==='note'){
+   const label=clean(it.label);if(label&&data.report_level) {const sec={title:label,rows:[],major:/^\s*##(?!#)/.test(String(it.label||''))};sections.push(sec);current=sec;}
+   return;
+  }
+  if(ignored.has(it.name)||!valueTypes.has(t)||it.name==='form_header')return;
+  addRow(it);
+ });
+ sections.forEach(sec=>sec.rows.sort((a,b)=>(orderIndex.get(a[2])??99999)-(orderIndex.get(b[2])??99999)));const out=sections.filter(x=>x.rows.length||x.major);return out.filter((x,i)=>!(x.major&&!x.rows.length&&(!out[i+1]||(out[i+1].major&&!out[i+1].rows.length))));
 }
-function openPrintWindow(body,title){
+function renderPrintGroup(sec){
+ if(sec.major&&!sec.rows.length)return `<h2 class="major-head">${escapeHtml(sec.title)}</h2>`;
+ const rows=sec.rows,twoUp=rows.every(r=>String(r[1]).length<=12);let body='';
+ if(twoUp){for(let i=0;i<rows.length;i+=2){const a=rows[i],b=rows[i+1];body+=`<tr><td>${escapeHtml(a[0])}</td><td>${escapeHtml(a[1])}</td>`+(b?`<td>${escapeHtml(b[0])}</td><td>${escapeHtml(b[1])}</td>`:'<td></td><td></td>')+'</tr>';}}
+ else body=rows.map(r=>`<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td></tr>`).join('');
+ const cols=twoUp?'<col style="width:34%"><col style="width:16%"><col style="width:34%"><col style="width:16%">':'<col style="width:68%"><col>';
+ return `<section class="print-section"><table class="no-serial${twoUp?' two-up':''}"><colgroup>${cols}</colgroup><thead><tr><th colspan="${twoUp?4:2}" class="group-head">${escapeHtml(sec.title)}</th></tr></thead><tbody>${body}</tbody></table></section>`;
+}
+
+function printReportStandalone(){
+ const r=currentPrint;
+ if(!r || !r.data){alert('রিপোর্টের ডেটা পাওয়া যায়নি। রিপোর্টটি আবার খুলুন।');return;}
+ const d=r.data||{};
+ /* Rebuild the printable report from the fetched Supabase row.
+    Do not depend on the hidden/moved #printView DOM node. */
+ const meta=[
+  ['সাংগঠনিক স্তর',reportLabel('report_level',d.report_level)],
+  ['সংগঠনের ধরণ',reportLabel('bibhag_name',d.bibhag_name)],
+  ['উপজেলা/পৌরসভা',reportLabel('upozila',d.upozila)],
+  ['ইউনিয়ন/পৌরসভা',reportLabel('union',d.union)],
+  ['ওয়ার্ড',reportLabel('word',d.word)],
+  ['ইউনিট/গ্রাম',reportLabel('unit',d.unit)],
+  ['দায়িত্বশীলের নাম',d.ameer_name||'—'],
+  ['রিপোর্টের মাস',reportLabel('report_month',d.report_month)],
+  ['সন',r.created_at?reportYear(r):'—']
+ ].map(x=>[x[0],x[1]===undefined||x[1]===null||x[1]===''?'—':x[1]]);
+ const sections=buildPrintSections(d);
+ const layout=PRINT_LAYOUT[d.report_level]||{};
+ const placement=new Map();
+ for(const zone of ['header','main','side','footer']){
+  for(const name of (layout[zone]||[])){
+   placement.set(name,zone);
+  }
+ }
+ /* গ্রুপের নামই হেডার; ক্রমিক নং নেই */
+ const sectionsHtml=sections.map(renderPrintGroup).join('');
+ const sheet=`<article class="print-sheet">
+  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <h1>${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div>
+  <div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>
+  ${sectionsHtml || '<p class="empty-report">এই রিপোর্টে প্রিন্ট করার মতো কোনো নির্বাচিত ফিল্ড পাওয়া যায়নি। Admin → প্রিন্ট সেটিংস থেকে ফিল্ড নির্বাচন করুন।</p>'}
+  <h2>মন্তব্য ও স্বাক্ষর</h2>
+  <p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p>
+  <div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div>
+ </article>`;
  const w=window.open('','_blank','width=1000,height=800');
  if(!w){alert('প্রিন্ট উইন্ডো খুলতে পারেনি। ব্রাউজারের Pop-up অনুমতি দিন।');return;}
- const css=new URL('print.css',location.href).href;
- w.document.open();w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${css}"><style>${reportDesignCss()}</style></head><body class="print-window">${renderWithGrapesTemplate(body)}<script>window.addEventListener('load',function(){document.fonts.ready.then(function(){setTimeout(function(){window.focus();window.print();},300);});});<\/script></body></html>`);w.document.close();
-}
-function printReportStandalone(){
- if(!currentPrint?.data){alert('রিপোর্টের ডেটা পাওয়া যায়নি। রিপোর্টটি আবার খুলুন।');return;}
- openPrintWindow(buildReportSheet(currentPrint),'মাসিক সাংগঠনিক রিপোর্ট');
+ const printableSheet=renderWithGrapesTemplate(sheet);
+ const doc=`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মাসিক সাংগঠনিক রিপোর্ট</title>
+ <style>
+ @page{size:A4 portrait;margin:12mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff!important;color:#111!important}
+ body{font-family:"Noto Serif Bengali","SolaimanLipi","Vrinda",serif;font-size:11pt;line-height:1.45;padding:0}
+ .print-sheet{display:block!important;visibility:visible!important;width:100%!important;color:#111!important;background:#fff!important}
+ .bismillah{text-align:center;font-weight:bold;font-size:13pt;margin-bottom:5px}
+ h1{text-align:center;font-size:18pt;margin:4px 0}
+ .subtitle{text-align:center;font-size:12pt;margin-bottom:12px}
+ .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;border:1px solid #555;padding:8px;margin:10px 0 14px;font-size:10pt}
+ .print-section{display:block!important;margin:10px 0}
+ h2{font-size:13pt;background:#edf0f4;padding:5px 7px;margin:12px 0 5px;break-after:avoid}
+ table{display:table!important;width:100%!important;border-collapse:collapse!important;table-layout:fixed;margin:4px 0 9px}
+ thead{display:table-header-group!important}tbody{display:table-row-group!important}
+ tr{display:table-row!important;break-inside:avoid;page-break-inside:avoid}
+ th,td{display:table-cell!important;border:1px solid #555;padding:4px 6px;font-size:9.5pt;vertical-align:middle;overflow-wrap:anywhere}
+ th{background:#edf0f4;text-align:center}
+ .signature{display:flex;justify-content:space-between;gap:12px;margin-top:38px;font-size:10pt}
+ .empty-report{border:1px solid #b45309;background:#fffbeb;padding:10px}
+ ${reportDesignCss()}
+ @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style><link rel="stylesheet" href="${new URL('print.css',location.href).href}"></head><body class="print-popup">${printableSheet}<script>
+ window.addEventListener('load',function(){
+   const doPrint=function(){setTimeout(function(){window.focus();window.print();},450);};
+   if(document.fonts && document.fonts.ready){document.fonts.ready.then(doPrint).catch(doPrint);}
+   else{doPrint();}
+ });
+ <\/script></body></html>`;
+ w.document.open();w.document.write(doc);w.document.close();
 }
 async function viewReport(id){
- const r=await fetchReport(id);if(!r)return;currentPrint=r;
- const pv=$('printView');
- pv.innerHTML=buildReportSheet(r)+`<div class="actions no-print"><button class="primary" onclick="printReportStandalone()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">ফিরে যান</button></div>`;
+ let r=await fetchReport(id);if(!r)return;currentPrint=r;const d=r.data||{};
+ const meta=[
+  ['সাংগঠনিক স্তর',reportLabel('report_level',d.report_level)],['সংগঠনের ধরণ',reportLabel('bibhag_name',d.bibhag_name)],
+  ['উপজেলা/পৌরসভা',reportLabel('upozila',d.upozila)],['ইউনিয়ন/পৌরসভা',reportLabel('union',d.union)],
+  ['ওয়ার্ড',reportLabel('word',d.word)],['ইউনিট/গ্রাম',reportLabel('unit',d.unit)],
+  ['দায়িত্বশীলের নাম',d.ameer_name||'—'],['রিপোর্টের মাস',reportLabel('report_month',d.report_month)],
+  ['সন',r.created_at?reportYear(r):'—']
+ ].map(x=>[x[0],x[1]===undefined||x[1]===null||x[1]===''?'—':x[1]]);
+ const sections=buildPrintSections(d);
+ const layout=PRINT_LAYOUT[d.report_level]||{};const fieldLabels=new Map(printableItems().map(it=>[clean(it.label)||it.name,it.name]));
+ const placement=new Map();for(const zone of ['header','main','side','footer'])for(const name of (layout[zone]||[]))placement.set(name,zone);
+ const allRows=sections.flatMap(sec=>sec.rows);const zoneTitles={header:'রিপোর্টের শিরোনাম ও পরিচিতি',main:'মূল রিপোর্ট',side:'অতিরিক্ত তথ্য',footer:'মন্তব্য ও সমাপনী তথ্য'};
+ const htmlSections=sections.map(renderPrintGroup).join('');
+ $('printView').innerHTML=`<div class="print-sheet"><div style="text-align:center;font-weight:bold;font-size:13pt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1>${escapeHtml(PRINT_DESIGN.title||'জেলা/মহানগর সংগঠনের')}</h1><div class="subtitle">${escapeHtml(PRINT_DESIGN.subtitle||'মাসিক সাংগঠনিক রিপোর্ট')}</div><div class="meta-grid">${meta.map(x=>`<div><b>${escapeHtml(x[0])}:</b> ${escapeHtml(String(x[1]))}</div>`).join('')}</div>${htmlSections}<h2>মন্তব্য ও স্বাক্ষর</h2><p>দায়িত্বশীলের মন্তব্য: ${escapeHtml(d.ameer_comments||'—')}</p><div class="signature"><span>প্রস্তুতকারীর স্বাক্ষর: __________________</span><span>যাচাইকারীর স্বাক্ষর: __________________</span><span>আমিরের স্বাক্ষর: __________________</span></div></div><div class="actions no-print"><button class="primary" onclick="printReportStandalone()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">ফিরে যান</button></div>`;
  $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');
+ const pv=$('printView');
  if(pv.parentElement!==document.body)document.body.appendChild(pv);
  pv.classList.remove('hidden');pv.style.display='block';
- document.body.classList.add('printing-individual');
+ document.body.classList.remove('printing-aggregate');document.body.classList.add('printing-individual');
 }
 let editingUserId=null;
 function fillSelect(id,items,placeholder='-- নির্বাচন করুন --') { const el=$(id);el.innerHTML='';el.add(new Option(placeholder,''));(items||[]).forEach(o=>el.add(new Option(o.label,o.name))); }
@@ -1029,5 +1051,5 @@ function init(){
  if((C.month_list||[]).some(x=>x.name===prevMonthKey))$('monthFilter').value=prevMonthKey;
  $('loginPanel').classList.remove('hidden');$('appArea').classList.add('hidden');
 }
-linkTotals(S);fillAggBibhag();init();loadSession();
+init();loadSession();
 </script></body></html>
