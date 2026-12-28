@@ -21,10 +21,10 @@ hr.thick { border: 0; border-top: 2.5pt solid #000; margin: 2mm 0 1mm; }
 
 /* প্রধান শিরোনাম, গ্রুপ, উপ-শিরোনাম */
 .print-sheet h1, .print-heading, .print-sub { color: #000; }
-.print-heading { font-size: 12pt; text-align: left; margin: 3mm 0 1mm; break-after: avoid; }
+.print-heading { font-size: 12pt; text-align: center; margin: 3mm 0 1mm; break-after: avoid; }
 .print-group h3 { font-size: 11pt; margin: 2.5mm 0 1mm; color: #000; border: 0; padding: 0; break-after: avoid; }
 .print-sub { font-size: 10pt; margin: 1.5mm 0 1mm; break-after: avoid; }
-.print-group.depth-1, .print-group.depth-2 { padding-left: 2mm; }
+.print-group.depth-1, .print-group.depth-2 {text-align: left; padding-left: 2mm; }
 
 /* টেবিল */
 .print-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5mm; }
