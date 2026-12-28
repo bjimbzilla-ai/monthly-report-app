@@ -26,6 +26,12 @@ button.secondary{background:#e8efff;color:#1746a2}
 
 .panel,.section{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px;box-shadow:0 2px 7px #1018280a}
 
+.aggregate-report h2,
+.aggregate-report h3,
+.aggregate-report h4 { text-align: left; margin: 6px 0; }
+
+/* ওপরের শিরোনাম, উপশিরোনাম ও এলাকার নাম মাঝে থাকবে */
+.aggregate-report > :is(h2, h3):nth-child(-n+3) { text-align: center; }
 h2{font-size:19px;margin:0 0 14px;color:var(--ink)}
 
 h3{font-size:17px;color:#16438b;margin:18px 0 12px;border-bottom:1px solid #e6ebf2;padding-bottom:8px}
