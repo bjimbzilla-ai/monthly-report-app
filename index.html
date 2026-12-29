@@ -349,27 +349,32 @@ function recalculateFields(){
  const snap=()=>S.filter(it=>it.type==='calculate').map(it=>document.querySelector(`#formFields [name="${it.name}"]`)?.value).join('|');
  for(let pass=0;pass<10;pass++){const before=snap();calcPass();if(snap()===before)break;}
 }
-function calcValue(it,get){
- const sources=parseSources(it.calculate_sources&&it.calculate_sources.length?it.calculate_sources:[it.calculate_from_a,it.calculate_from_b].filter(Boolean));
- if(!sources.length)return null;
- let ops=parseOps(it.calculate_operators);
- const nums=sources.map(k=>{const v=String(get(k)??'').trim();return v===''?0:Number(v);});
- if(nums.some(v=>!Number.isFinite(v)))return null;
- let nn=nums;if(ops.length===nn.length&&['+','-'].includes(ops[0])){nn=[0,...nn];}else{while(ops.length<nn.length-1)ops.push('+');}
- const tokens=[nn[0]];for(let i=0;i<ops.length&&i<nn.length-1;i++)tokens.push(ops[i],nn[i+1]);
- const precedence=op=>['*','/','percent'].includes(op)?2:1,values=[],operators=[];
- const apply=()=>{const op=operators.pop(),b=values.pop(),a=values.pop();let x;
-  if(op==='+')x=a+b;else if(op==='-')x=a-b;else if(op==='*')x=a*b;else if(op==='/')x=b===0?NaN:a/b;else if(op==='percent')x=b===0?NaN:(a/b)*100;values.push(x);};
- for(const t of tokens){if(typeof t==='number')values.push(t);else{while(operators.length&&precedence(operators.at(-1))>=precedence(t))apply();operators.push(t);}}
- while(operators.length)apply();
- const result=values[0];return Number.isFinite(result)?Number(result.toFixed(6)):null;
+function evalCalc(it,vals){
+  let ops=parseOps(it.calculate_operators);
+      if(!vals.length)return '';
+  const nums=vals.map(v=>v===''?0:Number(v));if(nums.some(v=>!Number.isFinite(v)))return '';
+  let nn=nums;if(ops.length===nn.length&&['+','-'].includes(ops[0])){nn=[0,...nn];}else{while(ops.length<nn.length-1)ops.push('+');}
+  const tokens=[nn[0]];for(let i=0;i<ops.length&&i<nn.length-1;i++)tokens.push(ops[i],nn[i+1]);
+  const precedence=op=>['*','/','percent'].includes(op)?2:1, values=[], operators=[];
+  const apply=()=>{const op=operators.pop(),b=values.pop(),a=values.pop();let r;
+   if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(op==='*')r=a*b;else if(op==='/')r=b===0?NaN:a/b;else if(op==='percent')r=b===0?NaN:(a/b)*100;values.push(r);};
+  for(let i=0;i<tokens.length;i++){const t=tokens[i];if(typeof t==='number')values.push(t);else{while(operators.length&&precedence(operators.at(-1))>=precedence(t))apply();operators.push(t);}}
+  while(operators.length)apply();const result=values[0];return Number.isFinite(result)?String(Number(result.toFixed(6))):'';
 }
+function calcSourcesOf(it){return parseSources(it.calculate_sources&&it.calculate_sources.length?it.calculate_sources:[it.calculate_from_a,it.calculate_from_b].filter(Boolean));}
 function calcPass(){
  S.filter(it=>it.type==='calculate').forEach(it=>{
   const out=document.querySelector(`#formFields [name="${it.name}"]`);if(!out)return;
-  const v=calcValue(it,k=>document.querySelector(`#formFields [name="${k}"]`)?.value);
-  out.value=v===null?'':String(v);
+  const vals=calcSourcesOf(it).map(k=>{const el=document.querySelector(`#formFields [name="${k}"]`);return el?String(el.value??'').trim():'';});
+  out.value=evalCalc(it,vals);
  });
+}
+// একটি জমা রিপোর্টের ডেটা থেকে হিসাবের ঘরের মান (হিসাবের উপর হিসাবসহ)।
+function calcFromData(it,data,seen=new Set()){
+ if(seen.has(it.name))return '';seen.add(it.name);
+ const vals=calcSourcesOf(it).map(n=>{const src=S.find(x=>x.name===n);return String((src&&src.type==='calculate'?calcFromData(src,data,seen):data[n])??'').trim();});
+ seen.delete(it.name);
+ return vals.every(v=>v==='')?'':evalCalc(it,vals);
 }
 let totalsTimer=null,totalsRun=0,totalsKey='',totalsCache=null;
 function schedulePreviousTotals(){clearTimeout(totalsTimer);totalsTimer=setTimeout(updatePreviousMonthTotals,400);}
@@ -650,52 +655,38 @@ function parseCell(it){
  const row=t.replace(/\s*সংখ্যা/g,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').replace(/[\s-]+$/,'').trim()||clean(it.label);
  return {row,col,it};
 }
-function blockHtml(rows,valueOf,compact){
+function blockHtml(rows,valueOf){
+ if(valueOf.split&&rows.every(it=>it.gender_split))return `<table class="print-table"><thead><tr><th>বিবরণ</th><th>মোট</th><th>পুরুষ</th><th>মহিলা</th></tr></thead><tbody>${rows.map(it=>`<tr><td>${escapeHtml(clean(it.label)||it.name)}</td><td class="print-value">${escapeHtml(valueOf(it))}</td><td class="print-value">${escapeHtml(valueOf(it,'__m'))}</td><td class="print-value">${escapeHtml(valueOf(it,'__f'))}</td></tr>`).join('')}</tbody></table>`;
  const cells=rows.map(parseCell),order=['past','cur','inc','incq','inca','dec','decq','decs','tgt','att','rate'],used=order.filter(k=>cells.some(c=>c.col===k));
  const rowMap=new Map();cells.forEach(c=>{if(!rowMap.has(c.row))rowMap.set(c.row,{});rowMap.get(c.row)[c.col]=c.it;});
  const multi=[...rowMap.values()].filter(o=>Object.keys(o).length>1).length;
- const isNum=it=>['integer','decimal','calculate','previous_total','running_total'].includes(String(it.type).split(' ')[0]);
- const mf=!!valueOf.mf&&rows.every(isNum),e=escapeHtml;
- const matrix=used.length>1&&multi*2>=rowMap.size;
- if(matrix){
+ if(used.length>1&&multi*2>=rowMap.size){
   const EX={incq:'বৃদ্ধি (মানোন্নয়ন)',inca:'বৃদ্ধি (আগত)',decq:'ঘাটতি (মানোন্নয়ন)',decs:'ঘাটতি (অবনতি/স্থানান্তর)'};
   const head=k=>k==='cur'?(used.includes('past')?'বর্তমান সংখ্যা':'মোট সংখ্যা'):EX[k]||COLS.find(x=>x[0]===k)[2];
-  const cv=it=>mf?`${e(valueOf(it))}<span class="mf">পু ${e(valueOf(it,'__m'))} · ম ${e(valueOf(it,'__f'))}</span>`:e(valueOf(it));
-  return `<table class="print-table matrix"><thead><tr><th>বিবরণ</th>${used.map(k=>`<th>${head(k)}</th>`).join('')}</tr></thead><tbody>${[...rowMap].map(([name,o])=>`<tr><td>${e(name)}</td>${used.map(k=>o[k]?`<td class="print-value">${cv(o[k])}</td>`:'<td class="print-value na">/</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="print-table matrix"><thead><tr><th>বিবরণ</th>${used.map(k=>`<th>${head(k)}</th>`).join('')}</tr></thead><tbody>${[...rowMap].map(([name,o])=>`<tr><td>${escapeHtml(name)}</td>${used.map(k=>o[k]?`<td class="print-value">${escapeHtml(valueOf(o[k]))}</td>`:'<td class="print-value na">/</td>').join('')}</tr>`).join('')}</tbody></table>`;
  }
- if(mf||(valueOf.split&&rows.every(it=>it.gender_split))){
-  return `<table class="print-table"><thead><tr><th>বিবরণ</th><th>পুরুষ</th><th>মহিলা</th><th>মোট</th></tr></thead><tbody>${rows.map(it=>`<tr><td>${e(clean(it.label)||it.name)}</td><td class="print-value">${e(valueOf(it,'__m'))}</td><td class="print-value">${e(valueOf(it,'__f'))}</td><td class="print-value">${e(valueOf(it))}</td></tr>`).join('')}</tbody></table>`;
- }
- const one=it=>`<td>${e(clean(it.label)||it.name)}</td><td class="print-value">${e(valueOf(it))}</td>`;
- if(rows.length<=8||compact)return `<table class="print-table"><thead><tr><th>বিবরণ</th><th class="print-value">সংখ্যা</th></tr></thead><tbody>${rows.map(it=>`<tr>${one(it)}</tr>`).join('')}</tbody></table>`;
+ const one=it=>`<td>${escapeHtml(clean(it.label)||it.name)}</td><td class="print-value">${escapeHtml(valueOf(it))}</td>`;
+ if(rows.length<=8)return `<table class="print-table"><thead><tr><th>বিবরণ</th><th class="print-value">সংখ্যা</th></tr></thead><tbody>${rows.map(it=>`<tr>${one(it)}</tr>`).join('')}</tbody></table>`;
  const half=Math.ceil(rows.length/2);
  return `<table class="print-table pair"><thead><tr><th>বিবরণ</th><th class="print-value">সংখ্যা</th><th>বিবরণ</th><th class="print-value">সংখ্যা</th></tr></thead><tbody>${rows.slice(0,half).map((it,i)=>`<tr>${one(it)}${rows[half+i]?one(rows[half+i]):'<td></td><td></td>'}</tr>`).join('')}</tbody></table>`;
 }
-const INC_RE=new RegExp('আয়ের'.normalize('NFC')),EXP_RE=new RegExp('ব্যা?য়ের|ব্যয়'.normalize('NFC'));
-function incExpPair(a,b){
- const A=String(a.sub||'').normalize('NFC'),B=String(b.sub||'').normalize('NFC');
- if(INC_RE.test(A)&&EXP_RE.test(B))return [a,b];
- if(EXP_RE.test(A)&&INC_RE.test(B))return [b,a];
- return null;
+// আয় (বামে) ও ব্যয় (ডানে) পাশাপাশি।
+function sideBySideHtml(inc,exp,valueOf){
+ const side=n=>`<div style="flex:1 1 0;min-width:0"><h4 class="print-sub">${escapeHtml(n.sub)}</h4><table class="print-table"><thead><tr><th>বিবরণ</th><th class="print-value" style="width:24%">সংখ্যা</th></tr></thead><tbody>${n.rows.map(it=>`<tr><td>${escapeHtml(clean(it.label)||it.name)}</td><td class="print-value" style="width:24%">${escapeHtml(valueOf(it))}</td></tr>`).join('')}</tbody></table></div>`;
+ return `<div style="display:flex;gap:3mm;align-items:flex-start">${side(inc)}${side(exp)}</div>`;
 }
 function groupsHtml(nodes,valueOf,depth=0){
- let pending='',out='';
- const sub=n=>n.sub?`<h4 class="print-sub">${escapeHtml(n.sub)}</h4>`:'';
- for(let i=0;i<nodes.length;i++){
-  const n=nodes[i];
+ let pending='';
+ const has=(n,w)=>!!(n&&n.rows&&n.rows.length&&String(n.sub||'').normalize('NFC').includes(w.normalize('NFC')));
+ return nodes.map((n,i)=>{
+  if(has(n,'ব্যয়ের')&&has(nodes[i-1],'আয়ের'))return '';
   if(n.heading)pending=n.heading;
-  if(!hasRows(n))continue;
+  if(!hasRows(n))return '';
   const head=pending?`<h2 class="print-heading">${escapeHtml(pending)}</h2>`:'';pending='';
-  if(n.rows){
-   const nx=nodes[i+1],pair=nx&&nx.rows&&hasRows(nx)?incExpPair(n,nx):null;
-   if(pair){ // আয় একপাশে, ব্যয় অন্যপাশে
-    out+=head+`<div class="print-side">${pair.map(x=>`<div>${sub(x)}${blockHtml(x.rows,valueOf,true)}</div>`).join('')}</div>`;i++;continue;
-   }
-   out+=head+sub(n)+blockHtml(n.rows,valueOf);continue;
-  }
-  out+=head+`<section class="print-group depth-${Math.min(depth,2)}">${n.title?`<h3>${escapeHtml(n.title)}</h3>`:''}${groupsHtml(n.children,valueOf,depth+1)}</section>`;
- }
- return out;
+  if(has(n,'আয়ের')&&has(nodes[i+1],'ব্যয়ের'))return head+sideBySideHtml(n,nodes[i+1],valueOf);
+  if(n.rows)return head+(n.sub?`<h4 class="print-sub">${escapeHtml(n.sub)}</h4>`:'')+blockHtml(n.rows,valueOf);
+  return head+`<section class="print-group depth-${Math.min(depth,2)}">${n.title?`<h3>${escapeHtml(n.title)}</h3>`:''}${groupsHtml(n.children,valueOf,depth+1)}</section>`;
+ }).join('');
 }
 function renderPrintLayoutEditor(){
  if(currentProfile?.role!=='admin')return;defaultPrintFields();
@@ -948,16 +939,46 @@ async function generateAggregateReport(){
  const sumOf=(rows,n)=>rows.reduce((s,r)=>{const v=(r.data||{})[n];if(v===undefined||v===null||String(v).trim()==='')return s;const x=Number(v);return s+(Number.isFinite(x)?x:0);},0);
  const unitAllowed=Array.isArray(PRINT_CONFIG.unit)?new Set(PRINT_CONFIG.unit):null;
  const numTypes=['integer','decimal','previous_total','running_total'],totals=new Map();
- const has=(rows,n)=>rows.some(r=>r.data&&r.data[n]!==undefined&&r.data[n]!=='');
- // ইউনিট স্তরে নির্দিষ্ট বিভাগ বাছলে একক (শুধু সেই বিভাগের সংখ্যা); অন্যথায় পুরুষ | মহিলা | মোট
- const unitSingle=level==='unit'&&!!sel,combine=!selFem&&femRows.length>0&&!unitSingle;
  S.filter(it=>numTypes.includes(String(it.type).split(' ')[0])&&it.name).forEach(it=>{
-  if(combine){const mk=it.gender_split?it.name+'__m':it.name,hm=has(maleRows,mk),hf=has(femRows,it.name);
-   const m=hm?sumOf(maleRows,mk):null,f=hf?sumOf(femRows,it.name):null;totals.set(it.name,{m,f,value:(m||0)+(f||0),none:!hm&&!hf});}
-  else if(unitSingle&&!selFem&&it.gender_split&&has(selected,it.name+'__m'))totals.set(it.name,{value:sumOf(selected,it.name+'__m')});
+  if(it.gender_split&&!selFem){const m=sumOf(maleRows,it.name+'__m'),f=sumOf(femRows,it.name);totals.set(it.name,{m,f,value:m+f});}
   else totals.set(it.name,{value:sumOf(selected,it.name)});});
- const vo=(it,s)=>{const x=totals.get(it.name);if(!x||x.none)return '\u2014';const v=s==='__m'?x.m:s==='__f'?x.f:x.value;return v===undefined||v===null?'\u2014':v.toLocaleString('bn-BD');};
- vo.split=combine;vo.mf=combine;
+ // একাধিক মাস: "বিগত" = প্রতিটি ইউনিটের এই সময়ের প্রথম রিপোর্টের সংখ্যা; "বর্তমান" = সেই বিগত + পুরো সময়ের বৃদ্ধি − ঘাটতি।
+ const firstOfUnit=rows=>{const first=new Map(),mi=r=>AGG_MONTHS.indexOf(r.data.report_month);
+  rows.forEach(r=>{const d=r.data,k=['upozila','union','word','unit','bibhag_name'].map(x=>d[x]||'').join('|'),old=first.get(k);if(!old||mi(r)<=mi(old))first.set(k,r);});
+  return [...first.values()];};
+ const maleFirst=firstOfUnit(maleRows),femFirst=firstOfUnit(femRows),selFirst=firstOfUnit(selected);
+ const periodTotal=(it,mRows,fRows,rows,fn)=>{const add=(list,suf)=>list.reduce((a,r)=>a+fn(r.data,suf),0);
+  if(it.gender_split&&!selFem){const m=add(mRows,'__m'),f=add(fRows,'');return {m,f,value:m+f};}
+  return {value:add(rows,'')};};
+ const num=v=>Number(v)||0;
+ S.filter(it=>it.name&&(it.type==='previous_total'||(numTypes.includes(String(it.type).split(' ')[0])&&it.type!=='running_total'&&String(it.label).normalize('NFC').includes('বিগত'.normalize('NFC'))))).forEach(it=>totals.set(it.name,periodTotal(it,maleFirst,femFirst,selFirst,(d,suf)=>num(d[it.name+suf]))));
+ S.filter(it=>it.type==='running_total'&&it.name&&it.previous_total_source).forEach(it=>{
+  const change=periodTotal(it,maleRows,femRows,selected,(d,suf)=>srcSum(it.previous_total_source,n=>d[n+suf]??(suf?0:undefined)));
+  const open=(it.past_name&&totals.get(it.past_name))||periodTotal(it,maleFirst,femFirst,selFirst,(d,suf)=>num(d[it.name+suf])-srcSum(it.previous_total_source,n=>d[n+suf]));
+  const out={value:open.value+change.value};
+  if(change.m!==undefined&&open.m!==undefined){out.m=open.m+change.m;out.f=open.f+change.f;}
+  totals.set(it.name,out);});
+ // হিসাবের ঘর: যোগ-বিয়োগ/হার মোট সংখ্যা থেকে; গুণ থাকলে প্রতি রিপোর্টে হিসাব করে তারপর যোগ।
+ const byName=new Map(S.filter(it=>it.name).map(it=>[it.name,it]));
+ const calcTotal=(it,seen=new Set())=>{
+  if(totals.has(it.name))return totals.get(it.name);
+  if(seen.has(it.name))return undefined;seen.add(it.name);
+  const ops=parseOps(it.calculate_operators);let out;
+  if(ops.includes('*')&&!ops.includes('/')&&!ops.includes('percent')){
+   const add=rows=>rows.reduce((s,r)=>s+(Number(calcFromData(it,r.data||{}))||0),0);
+   if(it.gender_split&&!selFem){const m=add(maleRows),f=add(femRows);out={m,f,value:m+f};}
+   else out={value:add(selected)};
+  }else{
+   const src=calcSourcesOf(it).map(n=>{const x=byName.get(n);return x&&x.type==='calculate'?calcTotal(x,seen):totals.get(n);});
+   const run=k=>{const v=evalCalc(it,src.map(x=>String(x?.[k]??'')));return v===''?undefined:Number(v);};
+   out={value:run('value')};
+   if(src.length&&src.every(x=>x&&x.m!==undefined)){out.m=run('m');out.f=run('f');}
+  }
+  seen.delete(it.name);totals.set(it.name,out);return out;
+ };
+ S.filter(it=>it.type==='calculate'&&it.name).forEach(it=>calcTotal(it));
+ const vo=(it,s)=>{const x=totals.get(it.name);if(!x)return '—';const v=s==='__m'?x.m:s==='__f'?x.f:x.value;return v===undefined?'—':v.toLocaleString('bn-BD');};
+ vo.split=!selFem;
  const area=level==='zila'?'সম্পূর্ণ জেলা':[
   aggLabel('upozila_list',$('aggUpazila').value),
   ['pouro','union','ward','unit'].includes(level)?aggLabel('union_list',$('aggUnion').value):'',
@@ -982,17 +1003,9 @@ function printAggregateReport(){
 async function deleteReport(id){if(!confirm('রিপোর্ট মুছবেন?'))return;let {error}=await sb.from('reports').delete().eq('id',id);if(error)alert(error.message);renderReports();}
 async function fetchReport(id){let {data,error}=await sb.from('reports').select('*').eq('id',id).single();if(error){alert(error.message);return null;}return data;}
 async function editReport(id){let r=await fetchReport(id);if(!r)return;if(r.user_id!==currentUser.id){alert('শুধু নিজের রিপোর্ট সম্পাদনা করতে পারবেন।');return;}editing=id;editingCreated=r.created_at;showTab('form');$('formTitle').textContent='রিপোর্ট সম্পাদনা';renderForm();Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});['upozila','union','word'].forEach(k=>refreshSelects(k));Object.entries(r.data).forEach(([k,v])=>{let el=document.querySelector('#formFields [name="'+k+'"]');if(el)el.value=v;});applyProfileScope();applyRelevance();recalculateFields();updatePreviousMonthTotals();}
-function rawValueForItem(it,data,suf=''){
- let v=data[it.name+suf];
- if((v===undefined||v===null||v==='')&&!suf&&it.type==='calculate'){
-  const get=(n,depth=0)=>{const x=data[n];if(x!==undefined&&x!==null&&x!=='')return x;const dep=S.find(i=>i.name===n&&i.type==='calculate');
-   if(dep&&depth<6){const c=calcValue(dep,m=>get(m,depth+1));return c===null?'':c;}return '';};
-  const c=calcValue(it,n=>get(n,1));v=c===null?undefined:c;
- }
- return v;
-}
 function printValueForItem(it,data,suf=''){
- const v=rawValueForItem(it,data,suf);
+ let v=data[it.name+suf];
+ if(!suf&&it.type==='calculate'&&(v===undefined||v===null||v===''))v=calcFromData(it,data);
  return v===undefined||v===null||v===''?'—':String(reportLabel(it.name,v));
 }
 function buildReportSheet(r){
@@ -1001,20 +1014,7 @@ function buildReportSheet(r){
  const area=['upozila','union','word','unit'].map(lbl).filter(Boolean).join(', ');
  const year=r.created_at?String(reportYear(r)).replace(/\d/g,x=>'০১২৩৪৫৬৭৮৯'[x]):'';
  const line=(a,b)=>`<div class="form-line"><b>${a}ঃ</b><span>${escapeHtml(b||'')}</span></div>`;
- const male=!isFemaleBibhag(d.bibhag_name),fem=male?r.femData:null;
- const nz=v=>v===undefined||v===null||v===''?null:Number(v);
- const unitLvl=d.report_level==='unit';
- const vf=(it,s)=>{
-  // ইউনিট স্তর: পুরুষ রিপোর্টে শুধু পুরুষের সংখ্যা, মহিলা রিপোর্টে শুধু মহিলার সংখ্যা
-  if(male&&unitLvl&&it.gender_split&&!s&&d[it.name+'__m']!==undefined)return printValueForItem(it,{...d,[it.name]:d[it.name+'__m']});
-  if(!fem||unitLvl)return printValueForItem(it,d,s);
-  const sp=it.gender_split&&d[it.name+'__m']!==undefined;
-  const m=nz(sp?d[it.name+'__m']:rawValueForItem(it,d));
-  const f=nz(fem[it.name]!==undefined?fem[it.name]:(sp?d[it.name+'__f']:undefined));
-  const val=s==='__m'?m:s==='__f'?f:(m===null&&f===null?null:(m||0)+(f||0));
-  return val===null?'—':printValueForItem(it,{[it.name]:val});
- };
- vf.mf=!!fem&&!unitLvl;vf.split=male&&!fem&&!unitLvl&&Object.keys(d).some(k=>/__[mf]$/.test(k));
+ const vf=(it,s)=>printValueForItem(it,d,s);vf.split=!isFemaleBibhag(d.bibhag_name)&&Object.keys(d).some(k=>/__[mf]$/.test(k));
  const body=groupsHtml(buildGroupTree([d],allowed),vf);
  return `<article class="print-sheet"><div class="bismillah">বিসমিল্লাহির রাহমানির রাহিম</div><h1>${escapeHtml(lvl)} সংগঠনের</h1><h1>মাসিক রিপোর্ট</h1><div class="form-row">${line('মাস',lbl('report_month'))}${line('সন',year)}</div>${line('সংগঠনের ধরণ',lbl('bibhag_name'))}${area?line('এলাকা',area):''}${line('আমীরের নাম',d.ameer_name)}<hr class="thick">${body||'<p>এই স্তরের জন্য কোনো ফিল্ড নির্বাচন করা নেই।</p>'}<p class="comment"><b>${escapeHtml(lvl)} আমীরের মন্তব্যঃ</b> ${escapeHtml(d.ameer_comments||'')}</p><div class="sign-line">স্বাক্ষর ও তারিখ</div><hr class="thick"></article>`;
 }
@@ -1028,23 +1028,8 @@ function printReportStandalone(){
  if(!currentPrint?.data){alert('রিপোর্টের ডেটা পাওয়া যায়নি। রিপোর্টটি আবার খুলুন।');return;}
  openPrintWindow(buildReportSheet(currentPrint),'মাসিক সাংগঠনিক রিপোর্ট');
 }
-const LEVEL_KEYS={zila:[],upozila:['upozila'],pouro:['upozila'],union:['upozila','union'],ward:['upozila','union','word'],unit:['upozila','union','word','unit']};
-// পুরুষ রিপোর্টের জন্য একই এলাকা, মাস ও জোড়া বিভাগের মহিলা রিপোর্টগুলোর সংখ্যা যোগ করে।
-async function fetchFemData(r){
- const d=r.data||{};
- if(!d.report_level||d.report_level==='unit'||!d.bibhag_name||isFemaleBibhag(d.bibhag_name))return null;
- const {data,error}=await sb.from('reports').select('id,created_at,data').eq('data->>report_level',d.report_level);
- if(error||!data)return null;
- const keys=LEVEL_KEYS[d.report_level]||[],stem=stemOf(d.bibhag_name),yr=reportYear(r);
- const rows=data.filter(x=>{const f=x.data||{};return x.id!==r.id&&isFemaleBibhag(f.bibhag_name)&&stemOf(f.bibhag_name)===stem&&f.report_month===d.report_month&&reportYear(x)===yr&&keys.every(k=>(f[k]||'')===(d[k]||''));});
- if(!rows.length)return null;
- const sum={};
- rows.forEach(x=>Object.entries(x.data).forEach(([k,v])=>{if(v===''||v===null||typeof v==='object')return;const n=Number(v);if(Number.isFinite(n)&&!/^(report_|today)/.test(k))sum[k]=(sum[k]||0)+n;}));
- return sum;
-}
 async function viewReport(id){
- const r=await fetchReport(id);if(!r)return;
- r.femData=await fetchFemData(r).catch(()=>null);currentPrint=r;
+ const r=await fetchReport(id);if(!r)return;currentPrint=r;
  const pv=$('printView');
  pv.innerHTML=`<div class="view-bar no-print"><button class="primary" onclick="printReportStandalone()">A4 প্রিন্ট / PDF ডাউনলোড</button><button onclick="document.body.classList.remove('printing-individual');$('appArea').appendChild($('printView'));showTab('list')">← ফিরে যান</button></div>`+buildReportSheet(r);
  $('formPanel').classList.add('hidden');$('listPanel').classList.add('hidden');
