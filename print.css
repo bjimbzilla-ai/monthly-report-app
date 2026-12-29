@@ -20,7 +20,7 @@
 hr.thick { border: 0; border-top: 2.5pt solid #000; margin: 2mm 0 1mm; }
 
 /* প্রধান শিরোনাম, গ্রুপ, উপ-শিরোনাম */
-.print-sheet h1, .print-heading, .print-sub { color: #000; }
+.print-sheet h1, .print-heading, .print-sub { text-align: left; color: #000; }
 .print-heading { font-size: 12pt; margin: 3mm 0 1mm; break-after: avoid; }
 
 .print-group h3 { font-size: 11pt; text-align: left; margin: 2.5mm 0 1mm; color: #000; border: 0; padding: 0; break-after: avoid; }
@@ -32,7 +32,7 @@ hr.thick { border: 0; border-top: 2.5pt solid #000; margin: 2mm 0 1mm; }
 .print-table thead { display: table-header-group; }
 .print-table tr { break-inside: avoid; page-break-inside: avoid; }
 :where(.print-table) th, :where(.print-table) td { border: 1pt solid #000; padding: 1px 4px; vertical-align: middle; overflow-wrap: anywhere; }
-.print-table th { text-align: left; font-weight: bold; }
+.print-table th { text-align: center; font-weight: bold; }
 .print-table td { text-align: left; }
 .print-table .print-value { width: 14%; text-align: center; }
 .print-table.matrix .print-value { width: auto; min-width: 12mm; }
