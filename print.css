@@ -11,7 +11,7 @@
 /* শিরোনাম */
 .print-sheet .bismillah, .print-sheet h1 { text-align: center; margin: 0; font-weight: bold; }
 .print-sheet .bismillah { font-size: 11pt; }
-.print-sheet h1 { text-align: center; font-size: 15pt; }
+.print-sheet h1 { font-size: 15pt; }
 .form-row { display: flex; gap: 8mm; }
 .form-row .form-line:first-child { flex: 1; }
 .form-line { display: flex; gap: 2mm; align-items: flex-end; margin-top: 2.5mm; font-size: 11pt; }
