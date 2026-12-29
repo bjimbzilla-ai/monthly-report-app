@@ -1,1 +1,168 @@
+/* ==========================================================
+   ফরম নং ০৯ — মাসিক রিপোর্ট প্রিন্ট (A4, গ্রুপভিত্তিক টেবিল, ক্রম নম্বর ছাড়া)
+   index.html-এর মার্কআপের সঙ্গে মেলানো। অ্যাপের ভেতরের প্রিন্ট ভিউ,
+   প্রিন্ট পপ-আপ (body.print-popup) ও সমন্বিত রিপোর্ট — তিন জায়গাতেই কাজ করে।
+   ========================================================== */
 
+:root {
+  --pd-font-family: "SolaimanLipi", "Kalpurush", "Noto Serif Bengali", "Vrinda", serif;
+  --pd-font-size: 10pt;
+  --pd-line-height: 1.25;
+  --pd-cell-pad-y: 1px;
+  --pd-cell-pad-x: 4px;
+  --pd-border-width: 1pt;
+  --pd-border-color: #000;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm 10mm 14mm;
+  @bottom-center { content: counter(page, bengali); font-size: 9pt; }
+  @bottom-right  { content: "ফরম নং ০৯"; font-size: 9pt; }
+}
+
+/* ---------- কনটেইনার ---------- */
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) {
+  box-sizing: border-box;
+  font-family: var(--pd-font-family);
+  font-size: var(--pd-font-size);
+  line-height: var(--pd-line-height);
+  color: #000;
+  background: #fff;
+}
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) * { box-sizing: border-box; }
+body.print-popup { margin: 0; padding: 0; }
+
+/* ---------- শিরোনাম অংশ ---------- */
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) .bismillah {
+  font-size: 11pt; font-weight: bold; text-align: center; margin: 0;
+}
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) h1,
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) .aggregate-title {
+  font-size: 15pt; font-weight: bold; text-align: center; margin: 0; line-height: 1.2; color: #000;
+}
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) .subtitle,
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) .aggregate-subtitle {
+  font-size: 12pt; font-weight: bold; text-align: center; margin: 0 0 1.5mm; line-height: 1.2; color: #000;
+}
+:is(#aggregateReport, body.print-popup) h3:not(.aggregate-subtitle) {
+  font-size: 11pt; margin: 0 0 1mm; text-align: left; color: #000; border: 0; padding: 0;
+}
+:is(#aggregateReport, body.print-popup) > :is(h2, h3):nth-child(-n+3) { text-align: center; }
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) .report-meta {
+  font-size: 9pt; margin: 0 0 2mm; text-align: center; color: #000;
+}
+
+/* মাস/সন/এলাকা/নাম — কাগজের ফর্মের মতো ডটেড লাইন + নিচে মোটা দাগ */
+:is(.print-sheet, #printView, body.print-popup) .meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5mm 6mm;
+  padding: 0 0 2mm;
+  margin: 2mm 0 1mm;
+  font-size: 11pt;
+  border: 0;
+  border-bottom: 2.5pt solid #000;
+}
+:is(.print-sheet, #printView, body.print-popup) .meta-grid > div {
+  border-bottom: 1pt dotted #000;
+  padding: 0 2mm;
+  min-height: 5mm;
+}
+
+/* ---------- প্রধান শিরোনাম ও গ্রুপ ---------- */
+:is(.print-sheet, #printView, body.print-popup) h2.major-head {
+  font-size: 12pt; font-weight: bold; text-align: left;
+  margin: 3mm 0 1mm; color: #000; background: transparent; padding: 0;
+  break-after: avoid; page-break-after: avoid;
+}
+:is(.print-sheet, #printView, body.print-popup) .print-section { display: block; margin: 0; }
+
+/* ---------- টেবিল ---------- */
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) table {
+  display: table; width: 100%; border-collapse: collapse; table-layout: fixed;
+  margin: 0 0 1.5mm; border: var(--pd-border-width) solid var(--pd-border-color);
+}
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) thead { display: table-header-group; }
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) tbody { display: table-row-group; }
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) tr { break-inside: avoid; page-break-inside: avoid; }
+
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) th,
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) td {
+  border: var(--pd-border-width) solid var(--pd-border-color);
+  padding: var(--pd-cell-pad-y) var(--pd-cell-pad-x);
+  font-size: var(--pd-font-size);
+  line-height: var(--pd-line-height);
+  vertical-align: middle;
+  background: #fff; color: #000;
+  overflow-wrap: anywhere;
+}
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) th { text-align: center; font-weight: bold; }
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) td { text-align: center; }
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) td:first-child { text-align: left; }
+
+/* গ্রুপের নামই টেবিলের হেডার (পেজ ভাঙলে আবার আসে) */
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) th.group-head,
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup) tr.group-row th {
+  text-align: left; font-size: 11pt;
+  padding: 1.5px var(--pd-cell-pad-x);
+  border-bottom: 1.6pt solid var(--pd-border-color);
+  break-after: avoid; page-break-after: avoid;
+}
+
+/* ক্রমিক নং কলাম প্রিন্টে আসবে না (পুরনো মার্কআপেও) */
+:is(.print-sheet, #printView, #aggregateReport, body.print-popup)
+  table:not(.no-serial) :is(th, td):first-child { display: none; }
+
+/* দুই-দুইটি (বিবরণ+সংখ্যা) পাশাপাশি */
+:is(.print-sheet, #printView, body.print-popup) table.two-up td:nth-child(odd)  { text-align: left; }
+:is(.print-sheet, #printView, body.print-popup) table.two-up td:nth-child(even) { text-align: center; }
+
+/* কলামসহ গ্রিড */
+:is(.print-sheet, #printView, body.print-popup) table.grid thead tr + tr th { font-size: 9pt; padding: 1px 3px; }
+:is(.print-sheet, #printView, body.print-popup) table.grid td:first-child { text-align: left; }
+
+/* পুরনো মার্কআপের জোন-শিরোনাম */
+:is(.print-sheet, #printView, body.print-popup) h2 {
+  font-size: 11pt; font-weight: bold; margin: 2mm 0 1mm; color: #000;
+  background: transparent; padding: 0; break-after: avoid; page-break-after: avoid;
+}
+
+/* ---------- মন্তব্য ও স্বাক্ষর ---------- */
+:is(.print-sheet, #printView, body.print-popup) p { margin: 0 0 1mm; }
+:is(#aggregateReport, body.print-popup) > p { margin-top: 3mm; font-size: 9pt; }
+:is(.print-sheet, #printView, body.print-popup) .signature {
+  display: flex; justify-content: space-between; gap: 6mm;
+  margin-top: 14mm; font-size: 10pt; font-weight: bold;
+  break-inside: avoid; page-break-inside: avoid;
+}
+:is(.print-sheet, #printView, body.print-popup) .empty-report { border: 1px solid #000; padding: 2mm; }
+
+/* ---------- অ্যাপ থেকে সরাসরি Ctrl+P ---------- */
+@media print {
+  html, body {
+    background: #fff !important; color: #000 !important;
+    margin: 0 !important; padding: 0 !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  body.printing-individual > header, body.printing-individual > main,
+  body.printing-individual .tabs, body.printing-individual .actions,
+  body.printing-individual .view-bar, body.printing-individual .no-print,
+  body.printing-aggregate > header, body.printing-aggregate .tabs,
+  body.printing-aggregate .actions, body.printing-aggregate .no-print,
+  body.printing-aggregate #formPanel, body.printing-aggregate #listPanel,
+  body.printing-aggregate #usersPanel, body.printing-aggregate #builderPanel,
+  body.print-popup .no-print { display: none !important; }
+
+  #printView { background: #fff !important; padding: 0 !important; min-height: 0 !important; }
+  #printView .print-sheet {
+    box-shadow: none !important; padding: 0 !important; max-width: none !important;
+    min-width: 0 !important; margin: 0 !important; font-size: var(--pd-font-size) !important;
+  }
+  body.printing-aggregate > main, body.printing-aggregate #appArea, body.printing-aggregate #aggregateReport {
+    display: block !important; position: static !important; width: 100% !important;
+    max-width: none !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; box-shadow: none !important; background: #fff !important;
+  }
+}
