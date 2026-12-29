@@ -9,7 +9,7 @@
 .print-sheet *, #aggregateReport * { box-sizing: border-box; }
 
 /* শিরোনাম */
-.print-sheet .bismillah, .print-sheet h1 { text-align: left; margin: 0; font-weight: bold; }
+.print-sheet .bismillah, .print-sheet h1 { margin: 0; font-weight: bold; }
 .print-sheet .bismillah { font-size: 11pt; }
 .print-sheet h1 { font-size: 15pt; }
 .form-row { display: flex; gap: 8mm; }
