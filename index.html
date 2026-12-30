@@ -244,7 +244,7 @@ function fieldHTML(item){
 const ROW_TYPES=['integer','decimal','text','date','select_one','calculate'];
 /* যে গ্রুপের নামে নিচের যেকোনো লেখা থাকবে, সেটি সারি-টেবিল হবে। নতুন গ্রুপ চাইলে এই তালিকায় নাম যোগ করুন। */
 const ROW_TABLE_LABELS=['প্রশিক্ষণ কোর্স','রুকন মানোন্নয়ন','রুকন আগত','রুকন ঘাটতি'];
-function isRowTableGroup(it){return String(it.appearance||'').includes('table-rows')||ROW_TABLE_LABELS.some(k=>clean(it.label||'').includes(k));}
+function isRowTableGroup(it){const nl=s=>String(s||'').normalize('NFC').replace(/[\u200c\u200d]/g,'');const lab=nl(clean(it.label||''));return String(it.appearance||'').includes('table-rows')||ROW_TABLE_LABELS.some(k=>lab.includes(nl(k)));}
 function groupEndIndex(i){let d=0;for(let j=i;j<S.length;j++){const t=String(S[j].type||'').split(' ')[0];if(t==='begin_group')d++;else if(t==='end_group'){d--;if(d===0)return j;}}return S.length-1;}
 function rowGroupsOf(){const res={};S.forEach((it,i)=>{if(String(it.type||'').split(' ')[0]!=='begin_group'||!isRowTableGroup(it))return;const f=[],e=groupEndIndex(i);for(let j=i+1;j<e;j++)f.push(S[j]);const fields=f.filter(x=>ROW_TYPES.includes(String(x.type||'').split(' ')[0])&&!x.hidden);if(fields.length)res[it.name||('tg'+i)]={item:it,fields};});return res;}
 function rowCellHTML(f,v){const t=f.type.split(' ')[0],n=escapeHtml(f.name),val=(v===undefined||v===null)?'':escapeHtml(v);
