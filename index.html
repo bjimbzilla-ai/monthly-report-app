@@ -917,7 +917,7 @@ function aggregateScopeMatches(d,level){
  // double counting reports that have already been summarized at higher levels.
  if(level==='zila')return true;
  if(up&&d.upozila!==up)return false;
- if(['pouro','union','ward','unit'].includes(level)&&un&&d.union!==un)return false;
+ if(['pouro','union','ward','unit'].includes(level)&&un&&d.union!==un&&!(level==='pouro'&&d.report_level==='pouro'))return false;
  if(['ward','unit'].includes(level)&&w&&d.word!==w)return false;
  if(level==='unit'&&u&&d.unit!==u)return false;
  return true;
@@ -939,14 +939,16 @@ async function generateAggregateReport(){
  const {data:all,error}=await sb.from('reports').select('id,created_at,data,user_id').order('created_at',{ascending:true});
  if(error){$('aggStatus').textContent='রিপোর্ট লোড হয়নি: '+error.message;return;}
  const sel=$('aggBibhag').value,selFem=!!sel&&isFemaleBibhag(sel);
+ 
+ const RANK={zila:0,upozila:1,pouro:2,union:2,ward:3,unit:4},need=RANK[level];
  const pool=(all||[]).filter(r=>{
-  const d=r.data||{};
-  return d.report_level==='unit'&&reportYear(r)===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
+ const d=r.data||{};
+ return RANK[d.report_level]!==undefined&&RANK[d.report_level]>=need&&reportYear(r)===year&&months.includes(d.report_month)&&aggregateScopeMatches(d,level);
  });
  const selected=sel?pool.filter(r=>r.data.bibhag_name===sel):pool;
  const maleRows=selected.filter(r=>!isFemaleBibhag(r.data.bibhag_name)),femRows=selFem?[]:pool.filter(r=>isFemaleBibhag(r.data.bibhag_name)&&(!sel||stemOf(r.data.bibhag_name)===stemOf(sel)));
  const sumOf=(rows,n)=>rows.reduce((s,r)=>{const v=(r.data||{})[n];if(v===undefined||v===null||String(v).trim()==='')return s;const x=Number(v);return s+(Number.isFinite(x)?x:0);},0);
- const unitAllowed=Array.isArray(PRINT_CONFIG.unit)?new Set(PRINT_CONFIG.unit):null;
+ const unitAllowed=(()=>{const lvs=PRINT_LEVELS.map(x=>x[0]).filter(lv=>RANK[lv]>=need);if(!lvs.length||lvs.some(lv=>!Array.isArray(PRINT_CONFIG[lv])))return null;const u=new Set();lvs.forEach(lv=>PRINT_CONFIG[lv].forEach(n=>u.add(n)));return u;})();
  const numTypes=['integer','decimal','previous_total','running_total'],totals=new Map();
  const has=(rows,n)=>rows.some(r=>r.data&&r.data[n]!==undefined&&r.data[n]!=='');
  // ইউনিট স্তরে নির্দিষ্ট বিভাগ বাছলে একক (শুধু সেই বিভাগের সংখ্যা); অন্যথায় পুরুষ | মহিলা | মোট
